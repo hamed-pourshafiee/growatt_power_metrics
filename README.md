@@ -8,6 +8,8 @@ station over Bluetooth, so you don't have to open the Android app to check on it
 > Unofficial: not affiliated with or endorsed by Growatt. The app only reads from the station and
 > never sends it commands.
 
+<p align="center"><img src="docs/screenshot.png" width="321" alt="The Power Meter panel: battery at 100% on grid, 105 W AC input, 96 W AC output, battery voltage, current, power and temperature"></p>
+
 ## Features
 
 - **Menu bar:** battery % and output watts at a glance (`86% · 121 W`), with an icon that shows
@@ -120,7 +122,10 @@ If your station shows a reading the app doesn't decode, or a value that looks wr
 
 The recording holds only the station's readings.
 
-## Trademarks
+## License
 
-Growatt and the Growatt logo are trademarks of their owner. They are used here only to name the
-device this app works with.
+The code is released under the [MIT License](LICENSE).
+
+The license doesn't cover the Growatt name or logo (`Resources/growatt-logo.png` and the app icon
+that uses it). Growatt and the Growatt logo are trademarks of their owner. They are used here only
+to name the device this app works with.
