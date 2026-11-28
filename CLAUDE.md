@@ -18,6 +18,9 @@ Plan and the decoded protocol: `project-docs/plan.md` (§3 is the field table).
   the Command Line Tools layout and are expected.
 - App bundle: `scripts/build-app.sh` → `dist/PowerMeter.app`; `scripts/install.sh` *moves* it to
   `~/Applications` and unregisters the build path, so only one Power Meter is ever listed.
+- Release DMG: `scripts/make-dmg.sh` → `dist/PowerMeter-<version>.dmg` (version from Info.plist;
+  bump `CFBundleShortVersionString` and `CFBundleVersion` first). Release notes live in
+  `project-docs/release-notes/v<version>.md`; tag `v<version>`, then publish on GitHub with the DMG.
 - App icon: `swift scripts/make-icon.swift Resources/AppIcon.icns [preview.png]` redraws it: gauge +
   bolt over the Growatt logo (`Resources/growatt-logo.png`, 182×31 px, supplied by the user), reversed
   for the dark tile. Personal use only; a larger or SVG logo would make the 1024 px size sharper.

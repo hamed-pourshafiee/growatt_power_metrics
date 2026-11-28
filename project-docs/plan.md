@@ -97,6 +97,7 @@ power_meter/
 ├── scripts/
 │   ├── build-app.sh               # swift build -c release → PowerMeter.app, ad-hoc codesign
 │   ├── install.sh                 # move to ~/Applications (one copy only)
+│   ├── make-dmg.sh                # release DMG: app + Applications shortcut
 │   ├── make-icon.swift            # draws the app icon → Resources/AppIcon.icns
 │   ├── test.sh                    # test gate: swift test with the Testing plugin path
 │   └── protocol/                  # today's Python capture/analyse tools, moved out of /tmp
