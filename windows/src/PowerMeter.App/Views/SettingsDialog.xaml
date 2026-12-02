@@ -29,7 +29,7 @@
                             KeyDown="OnCapacityKeyDown" />
                 <ui:Button Grid.Column="1" Content="Save" Margin="8,0,0,0" Click="OnSaveClick" />
             </Grid>
-            <TextBlock x:Name="CapacityError" Foreground="#E5484D" FontSize="12" Margin="0,6,0,0"
+            <TextBlock x:Name="CapacityError" Foreground="{DynamicResource RedTextBrush}" FontSize="12" Margin="0,6,0,0"
                        TextWrapping="Wrap" Visibility="Collapsed" />
             <TextBlock Text="Used for the time-left estimate." FontSize="12" Opacity="0.6" Margin="0,6,0,0" />
 
@@ -43,7 +43,7 @@
                     <Hyperlink Click="OnNotificationSettingsClick">Windows notification settings</Hyperlink>
                 </TextBlock>
             </StackPanel>
-            <TextBlock x:Name="NotificationProblem" Foreground="#E5484D" FontSize="12" TextWrapping="Wrap"
+            <TextBlock x:Name="NotificationProblem" Foreground="{DynamicResource RedTextBrush}" FontSize="12" TextWrapping="Wrap"
                        Margin="0,6,0,0" Visibility="Collapsed" />
 
             <TextBlock Text="Startup" FontWeight="SemiBold" FontSize="12" Opacity="0.75" Margin="0,22,0,6" />
@@ -53,6 +53,17 @@
                 <Hyperlink Click="OnStartupSettingsClick">Windows startup settings</Hyperlink>
             </TextBlock>
             <ui:ToggleSwitch x:Name="MinimisedToggle" Content="Start Minimised" Margin="0,4" Click="OnSwitchClick" />
+
+            <TextBlock Text="Appearance" FontWeight="SemiBold" FontSize="12" Opacity="0.75" Margin="0,22,0,6" />
+            <DockPanel>
+                <ComboBox x:Name="ThemeBox" DockPanel.Dock="Right" Width="150" SelectionChanged="OnThemeChanged"
+                          AutomationProperties.Name="Theme">
+                    <ComboBoxItem Content="System" Tag="System" />
+                    <ComboBoxItem Content="Dark" Tag="Dark" />
+                    <ComboBoxItem Content="Light" Tag="Light" />
+                </ComboBox>
+                <TextBlock Text="Theme" VerticalAlignment="Center" />
+            </DockPanel>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
                 <ui:Button Content="Close" Click="OnCloseClick" />

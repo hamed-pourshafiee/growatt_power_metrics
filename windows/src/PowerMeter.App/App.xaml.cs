@@ -18,6 +18,7 @@ public partial class App : Application
     private FrameRecorder? recorder;
     private TrayController? tray;
     private SingleInstance? instance;
+    private ThemeService? theme;
 
     /// <summary>
     /// <c>PowerMeter.exe [--minimized] [--replay path\to\capture.tsv [--loop]] [--debug-window]</c>.
@@ -48,6 +49,10 @@ public partial class App : Application
             .AddProvider(new FileLoggerProvider(LogLevel.Debug)));
         ILogger log = loggerFactory.CreateLogger("startup");
         AppSettings settings = AppSettings.Load(log);
+
+        // Before any window exists, so none of them flashes the wrong theme.
+        theme = new ThemeService(loggerFactory.CreateLogger<ThemeService>());
+        theme.Apply(settings.Theme);
 
         if (!TryCreatePipeline(args, settings, log))
         {
@@ -126,7 +131,7 @@ public partial class App : Application
         LaunchAtLogin launch = new(loggers.CreateLogger<LaunchAtLogin>());
         launch.RepairIfMoved();
 
-        AppCommands commands = new(live, recorder!, settings, notifier, launch);
+        AppCommands commands = new(live, recorder!, settings, new SettingsServices(notifier, launch, theme));
         notifier.Activated += (_, _) => Dispatcher.InvokeAsync(commands.ShowMainWindow);
         try
         {

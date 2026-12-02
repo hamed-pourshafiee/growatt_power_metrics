@@ -10,6 +10,8 @@
     <!-- The file description is the name Task Manager and Settings → Apps → Startup show. -->
     <AssemblyTitle>Power Meter</AssemblyTitle>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Explorer, the taskbar, Start and the installer's shortcuts; built by windows/scripts/make-ico.ps1. -->
+    <ApplicationIcon>Assets\PowerMeter.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,6 +24,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\icon.png" />
+    <Resource Include="Assets\PowerMeter.ico" />
     <!-- Also as a file beside the exe: the toast registration's IconUri needs a path. -->
     <Content Include="Assets\icon.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

@@ -1,14 +1,10 @@
 # Plan: Power Meter for Windows (WPF)
 
-Status: **MILESTONE 5 IN PROGRESS** (2026-12-02). Core ported, 108 tests green. **Live against the
-station works**: found, connected and streaming in ~9 s (§11). The power-flow centre is now drawn as the
-station itself. The tray is in: live battery icon, tooltip, summary flyout, menu, close-to-tray, Quit,
-`--minimized`, single instance. Toasts are in (outage, restored, 20 %, 10 %, test), with status and
-**Send Test Alert** in Settings. Launch at Login works (Run key, `--minimized`). Still to do in
-milestone 5: theme choice, `.ico`.
-The four handoff §12 questions are answered (§13). Follows `project-docs/windows-port-handoff.md`;
-that file and `project-docs/plan.md` §3/§5 stay the source of truth for the protocol and behaviour.
-Nothing has been built or installed yet.
+Status: **MILESTONES 1-5 DONE, 6 IN PROGRESS** (2026-12-03). The app is merged to `main` (#1) and works
+end to end live against the station: window, tray, toasts, launch at login, theme choice, `.ico`.
+114 tests green, 0 warnings. Left: packaging with Velopack (6) and the docs and release (7).
+Follows `project-docs/windows-port-handoff.md`; that file and `project-docs/plan.md` §3/§5 stay the
+source of truth for the protocol and behaviour.
 
 ## 1. Goal and definition of done
 
@@ -267,8 +263,8 @@ Each milestone ends with a report, as the handoff asks.
 | 1 | Plan approved, questions answered | this file |
 | 2 | ✅ **Done.** Solution skeleton; `PowerMeter.Core` + all §9 tests | `dotnet test` **77 passed, 0 failed**; `dotnet build -c Release --no-incremental` **0 warnings, 0 errors**; every file ≤ 216 lines |
 | 3 | ✅ **Done.** `ITelemetrySource`, `ReplaySource`, `DispatcherSource`, `BleClient`, `AppSettings`, rolling file log, debug window | `--replay` drives the real UI; **live 2026-12-02**: `YIchu:98A3164B29D0` found at −62 dBm, link up in 6 s, ABF1 subscribed, readings flowing (106 W in, 98 W out, 100 %, 33.28 V, 34.9 °C). First service discovery always throws `0x80070016` and the retry succeeds; after a killed process the next connect can get ABF1 `AccessDenied` once and recovers by itself in ~20 s |
-| 4 | 🟡 Main window, full §8 design | Replay **and live** look done; the flow diagram's centre is now the station drawn as a device (handle, screen with charge and level bar, outlets that light while in use, status light green/amber/grey), checked live and at 780×680. **Open**: the user's final look review; history chart stretches a few seconds across the whole 30-minute width and shows `00:10…00:00` when empty |
-| 5 | 🟡 Tray icon + flyout + menu, toasts, settings, recorder, launch at login, single instance | **Done**: tray (icon per DPI and taskbar theme, tooltip, flyout, menu, close-to-tray, Quit, `--minimized`, single instance, Efficiency Mode off). **Toasts**: macOS wording (`AlertText` in Core, tested verbatim), per-switch gating, high priority for outage and low battery, click opens the window, status line + **Send Test Alert** + link in Settings; switches now save on click. Verified live: an outage from `steady-93w.tsv` and the test alert both toasted. **Launch at Login**: `HKCU\…\Run\GrowattPowerMeter` = `"<exe>" --minimized`, read back as the truth; points at the Velopack stub when running from `current\`; repaired at startup only if its exe is gone (a dev build never takes over the installed app's entry); reports Windows' own Startup-apps switch with a link instead of overriding it; warns that a framework-dependent dev build can't start at sign-in. Verified live: on, Windows-off note, repair of a moved path, a sign-in style start to the tray, off. **Open**: theme choice (fixed dark), `.ico`; toast click → window still to be confirmed by hand |
+| 4 | ✅ **Done.** Main window, full §8 design | Replay **and live**; the flow diagram's centre is the station drawn as a device (handle, screen with charge and level bar, outlets that light while in use, status light green/amber/grey), checked live and at 780×680; the user approved the look. The history chart now always spans the half hour ending now (it used to stretch a few seconds across the card and label an empty one `00:10…00:00`) |
+| 5 | ✅ **Done.** Tray icon + flyout + menu, toasts, settings, recorder, launch at login, single instance | **Done**: tray (icon per DPI and taskbar theme, tooltip, flyout, menu, close-to-tray, Quit, `--minimized`, single instance, Efficiency Mode off). **Toasts**: macOS wording (`AlertText` in Core, tested verbatim), per-switch gating, high priority for outage and low battery, click opens the window, status line + **Send Test Alert** + link in Settings; switches now save on click. Verified live: an outage from `steady-93w.tsv` and the test alert both toasted. **Launch at Login**: `HKCU\…\Run\GrowattPowerMeter` = `"<exe>" --minimized`, read back as the truth; points at the Velopack stub when running from `current\`; repaired at startup only if its exe is gone (a dev build never takes over the installed app's entry); reports Windows' own Startup-apps switch with a link instead of overriding it; warns that a framework-dependent dev build can't start at sign-in. Verified live: on, Windows-off note, repair of a moved path, a sign-in style start to the tray, off. **Theme**: System / Dark / Light in Settings, applied at once to every window; System follows Windows' app mode live (verified by flipping it); Growatt green is the accent on both themes, with explicit shades because WPF-UI's derived ones wash out to a pastel; status text has a darker amber and red on light. **`.ico`**: 16–256 px from `docs/icon.png` by `windows/scripts/make-ico.ps1`, used for the exe and the window. **Open**: toast click → window, to be confirmed by hand |
 | 6 | Packaging with Velopack (§11.1); SmartScreen note in the release notes | an installer the user can run on a clean folder, and an update that lands over it |
 | 7 | Docs: Windows section in `README.md`, `windows/README.md`, release notes, GitHub release | — |
 

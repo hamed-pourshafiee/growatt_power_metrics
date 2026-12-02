@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using LiveChartsCore;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.Measure;
@@ -10,12 +11,14 @@ using LiveChartsCore.SkiaSharpView.Painting.Effects;
 using LiveChartsCore.SkiaSharpView.WPF;
 using PowerMeter.Core;
 using SkiaSharp;
+using Wpf.Ui.Appearance;
 
 namespace PowerMeter.App.Controls;
 
 /// <summary>
 /// The last half hour of input and output watts, with battery % on its own axis. Memory only —
-/// nothing about the history is written to disk.
+/// nothing about the history is written to disk. The time axis always spans the half hour ending
+/// now, so a few seconds of data sit at the right edge instead of stretching across the card.
 /// </summary>
 public sealed class HistoryChart : ContentControl
 {
@@ -23,9 +26,43 @@ public sealed class HistoryChart : ContentControl
     private static readonly SKColor Blue = SKColor.Parse("#5AA9E6");
     private static readonly SKColor Grey = SKColor.Parse("#9AA0A6");
 
+    // Axis text: the dark theme's grey is too faint on the light theme's white.
+    private static readonly SKColor InkOnDark = SKColor.Parse("#9AA0A6");
+    private static readonly SKColor InkOnLight = SKColor.Parse("#5F6368");
+
     private readonly ObservableCollection<DateTimePoint> input = [];
     private readonly ObservableCollection<DateTimePoint> output = [];
     private readonly ObservableCollection<DateTimePoint> battery = [];
+
+    private readonly DateTimeAxis time = new(TimeSpan.FromMinutes(1), date => date.ToString("HH:mm"))
+    {
+        TextSize = 11,
+        SeparatorsPaint = null,
+    };
+
+    private readonly Axis watts = new()
+    {
+        MinLimit = 0,
+        // The card is short; without a floor on the step the labels pile on top of each other.
+        MinStep = 100,
+        TextSize = 11,
+        Labeler = value => $"{value:0} W",
+    };
+
+    private readonly Axis percent = new()
+    {
+        MinLimit = 0,
+        MaxLimit = 100,
+        // Three labels are enough on a short card; at 25 % they collide.
+        MinStep = 50,
+        Position = AxisPosition.End,
+        TextSize = 11,
+        SeparatorsPaint = null,
+        Labeler = value => $"{value:0}%",
+    };
+
+    // Slides the window along while no readings arrive, e.g. while disconnected.
+    private readonly DispatcherTimer slide = new() { Interval = TimeSpan.FromSeconds(15) };
 
     private TelemetryStore? store;
 
@@ -35,7 +72,17 @@ public sealed class HistoryChart : ContentControl
         Background = System.Windows.Media.Brushes.Transparent;
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         VerticalContentAlignment = VerticalAlignment.Stretch;
+        ApplyInk(ApplicationThemeManager.GetAppTheme() != ApplicationTheme.Light);
+        SlideWindow(DateTime.Now);
         Content = BuildChart();
+
+        ApplicationThemeManager.Changed += (theme, _) => ApplyInk(theme != ApplicationTheme.Light);
+        slide.Tick += (_, _) => SlideWindow(DateTime.Now);
+        IsVisibleChanged += (_, _) =>
+        {
+            slide.IsEnabled = IsVisible;
+            SlideWindow(DateTime.Now);
+        };
     }
 
     public TelemetryStore? Store
@@ -67,6 +114,22 @@ public sealed class HistoryChart : ContentControl
     {
         Append(point);
         Trim();
+        SlideWindow(point.At.LocalDateTime);
+    }
+
+    private void SlideWindow(DateTime now)
+    {
+        time.MinLimit = (now - TelemetryStore.HistoryWindow).Ticks;
+        time.MaxLimit = now.Ticks;
+    }
+
+    private void ApplyInk(bool dark)
+    {
+        SKColor ink = dark ? InkOnDark : InkOnLight;
+        time.LabelsPaint = new SolidColorPaint(ink.WithAlpha(190));
+        watts.LabelsPaint = new SolidColorPaint(ink.WithAlpha(190));
+        watts.SeparatorsPaint = new SolidColorPaint(ink.WithAlpha(dark ? (byte)38 : (byte)46)) { StrokeThickness = 1 };
+        percent.LabelsPaint = new SolidColorPaint(ink.WithAlpha(150));
     }
 
     private void Append(HistoryPoint point)
@@ -91,37 +154,8 @@ public sealed class HistoryChart : ContentControl
     private CartesianChart BuildChart() => new()
     {
         Series = Series(),
-        XAxes = [new DateTimeAxis(TimeSpan.FromMinutes(1), date => date.ToString("HH:mm"))
-        {
-            LabelsPaint = new SolidColorPaint(Grey.WithAlpha(190)),
-            TextSize = 11,
-            SeparatorsPaint = null,
-        }],
-        YAxes =
-        [
-            new Axis
-            {
-                MinLimit = 0,
-                // The card is short; without a floor on the step the labels pile on top of each other.
-                MinStep = 100,
-                LabelsPaint = new SolidColorPaint(Grey.WithAlpha(190)),
-                TextSize = 11,
-                SeparatorsPaint = new SolidColorPaint(Grey.WithAlpha(38)) { StrokeThickness = 1 },
-                Labeler = watts => $"{watts:0} W",
-            },
-            new Axis
-            {
-                MinLimit = 0,
-                MaxLimit = 100,
-                // Three labels are enough on a short card; at 25 % they collide.
-                MinStep = 50,
-                Position = AxisPosition.End,
-                LabelsPaint = new SolidColorPaint(Grey.WithAlpha(150)),
-                TextSize = 11,
-                SeparatorsPaint = null,
-                Labeler = percent => $"{percent:0}%",
-            },
-        ],
+        XAxes = [time],
+        YAxes = [watts, percent],
         // The legend lives in the card's title row (MainWindow.xaml), not inside the plot.
         LegendPosition = LegendPosition.Hidden,
         TooltipPosition = TooltipPosition.Top,
