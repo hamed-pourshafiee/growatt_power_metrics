@@ -11,23 +11,29 @@ public partial class SettingsDialog : FluentWindow
 {
     private readonly AppSettings settings;
     private readonly Notifier? notifier;
+    private readonly LaunchAtLogin? launch;
 
-    public SettingsDialog(AppSettings settings, Notifier? notifier)
+    public SettingsDialog(AppSettings settings, Notifier? notifier, LaunchAtLogin? launch)
     {
         ArgumentNullException.ThrowIfNull(settings);
         InitializeComponent();
         this.settings = settings;
         this.notifier = notifier;
+        this.launch = launch;
 
         CapacityBox.Text = settings.CapacityWh.ToString("G", CultureInfo.InvariantCulture);
         OutageToggle.IsChecked = settings.NotifyOutage;
         LowBatteryToggle.IsChecked = settings.NotifyLowBattery;
-        LaunchToggle.IsChecked = settings.LaunchAtLogin;
         MinimisedToggle.IsChecked = settings.StartMinimised;
 
-        // Coming back from Windows' notification settings should show what is allowed now.
-        Activated += (_, _) => RefreshNotificationStatus();
+        // Coming back from Windows Settings should show what Windows allows now.
+        Activated += (_, _) =>
+        {
+            RefreshNotificationStatus();
+            RefreshLaunch();
+        };
         RefreshNotificationStatus();
+        RefreshLaunch();
     }
 
     /// <summary>Switches apply at once, as on macOS; only the capacity waits for Save, since it is validated.</summary>
@@ -35,9 +41,38 @@ public partial class SettingsDialog : FluentWindow
     {
         settings.NotifyOutage = OutageToggle.IsChecked ?? true;
         settings.NotifyLowBattery = LowBatteryToggle.IsChecked ?? true;
-        settings.LaunchAtLogin = LaunchToggle.IsChecked ?? false;
         settings.StartMinimised = MinimisedToggle.IsChecked ?? false;
         settings.Save();
+    }
+
+    private void OnLaunchClick(object sender, RoutedEventArgs e) =>
+        RefreshLaunch(launch is null ? "Launch at Login is not available." : launch.Set(LaunchToggle.IsChecked == true));
+
+    private void OnStartupSettingsClick(object sender, RoutedEventArgs e) =>
+        RefreshLaunch(launch is null ? null : launch.OpenWindowsStartupSettings());
+
+    /// <summary>
+    /// The switch shows what Windows will really do, read back from the registry, and the note says
+    /// why it won't start when it won't: a failed change, Windows' own Startup switch, or a dev build.
+    /// </summary>
+    private void RefreshLaunch(string? problem = null)
+    {
+        bool registered = launch?.IsRegistered ?? false;
+        bool offInWindows = registered && launch!.IsTurnedOffInWindows;
+        LaunchToggle.IsChecked = registered;
+        if (settings.LaunchAtLogin != registered)
+        {
+            settings.LaunchAtLogin = registered;
+            settings.Save();
+        }
+
+        string? note = problem
+            ?? (offInWindows ? "Turned off in Windows. Switch Power Meter on under Startup apps for it to start at sign-in." : null)
+            ?? (registered ? LaunchAtLogin.Caveat() : null);
+        LaunchNote.Text = note ?? string.Empty;
+        LaunchNote.Visibility = note is null ? Visibility.Collapsed : Visibility.Visible;
+        LaunchNote.Foreground = (System.Windows.Media.Brush)FindResource(problem is null ? "AmberBrush" : "RedBrush");
+        StartupLinkLine.Visibility = offInWindows ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void RefreshNotificationStatus() =>
@@ -82,7 +117,6 @@ public partial class SettingsDialog : FluentWindow
         settings.CapacityWh = capacity;
         settings.NotifyOutage = OutageToggle.IsChecked ?? true;
         settings.NotifyLowBattery = LowBatteryToggle.IsChecked ?? true;
-        settings.LaunchAtLogin = LaunchToggle.IsChecked ?? false;
         settings.StartMinimised = MinimisedToggle.IsChecked ?? false;
         settings.Save();
         DialogResult = true;

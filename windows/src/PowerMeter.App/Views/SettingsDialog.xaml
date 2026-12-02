@@ -47,7 +47,11 @@
                        Margin="0,6,0,0" Visibility="Collapsed" />
 
             <TextBlock Text="Startup" FontWeight="SemiBold" FontSize="12" Opacity="0.75" Margin="0,22,0,6" />
-            <ui:ToggleSwitch x:Name="LaunchToggle" Content="Launch at Login" Margin="0,4" Click="OnSwitchClick" />
+            <ui:ToggleSwitch x:Name="LaunchToggle" Content="Launch at Login" Margin="0,4" Click="OnLaunchClick" />
+            <TextBlock x:Name="LaunchNote" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,6" Visibility="Collapsed" />
+            <TextBlock x:Name="StartupLinkLine" FontSize="12" Margin="0,4,0,4" Visibility="Collapsed">
+                <Hyperlink Click="OnStartupSettingsClick">Windows startup settings</Hyperlink>
+            </TextBlock>
             <ui:ToggleSwitch x:Name="MinimisedToggle" Content="Start Minimised" Margin="0,4" Click="OnSwitchClick" />
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">

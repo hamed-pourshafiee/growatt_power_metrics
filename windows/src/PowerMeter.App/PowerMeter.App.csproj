@@ -7,6 +7,8 @@
     <UseWPF>true</UseWPF>
     <RootNamespace>PowerMeter.App</RootNamespace>
     <AssemblyName>PowerMeter</AssemblyName>
+    <!-- The file description is the name Task Manager and Settings → Apps → Startup show. -->
+    <AssemblyTitle>Power Meter</AssemblyTitle>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 

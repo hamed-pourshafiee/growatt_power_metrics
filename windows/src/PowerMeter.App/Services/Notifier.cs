@@ -1,5 +1,3 @@
-using System.ComponentModel;
-using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Security;
@@ -98,19 +96,7 @@ public sealed class Notifier
     }
 
     /// <summary>Opens Settings → System → Notifications. Returns a problem to show, or null.</summary>
-    public string? OpenWindowsSettings()
-    {
-        try
-        {
-            Process.Start(new ProcessStartInfo("ms-settings:notifications") { UseShellExecute = true });
-            return null;
-        }
-        catch (Win32Exception error)
-        {
-            logger.LogError(error, "Could not open Windows notification settings");
-            return $"Could not open Windows settings: {error.Message}";
-        }
-    }
+    public string? OpenWindowsSettings() => WindowsSettings.Open(WindowsSettings.Notifications, logger);
 
     private void Register()
     {

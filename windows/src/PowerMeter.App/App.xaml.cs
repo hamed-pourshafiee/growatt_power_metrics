@@ -122,7 +122,11 @@ public partial class App : Application
         Notifier notifier = new(settings, loggers.CreateLogger<Notifier>());
         live.AlertRaised += (_, alert) => notifier.Post(alert, live.HoursRemaining);
 
-        AppCommands commands = new(live, recorder!, settings, notifier);
+        // Fix an autostart entry left pointing at a moved copy before anything else reads it.
+        LaunchAtLogin launch = new(loggers.CreateLogger<LaunchAtLogin>());
+        launch.RepairIfMoved();
+
+        AppCommands commands = new(live, recorder!, settings, notifier, launch);
         notifier.Activated += (_, _) => Dispatcher.InvokeAsync(commands.ShowMainWindow);
         try
         {
@@ -135,6 +139,7 @@ public partial class App : Application
         }
 
         bool startHidden = settings.StartMinimised || HasFlag(args, "--minimized");
+        log.LogInformation("Starting {Mode}", startHidden ? "in the tray" : "with the window open");
         if (!startHidden || tray is null)
         {
             commands.ShowMainWindow();
