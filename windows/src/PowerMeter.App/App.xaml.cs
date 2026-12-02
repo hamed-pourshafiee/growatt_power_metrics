@@ -131,7 +131,10 @@ public partial class App : Application
         LaunchAtLogin launch = new(loggers.CreateLogger<LaunchAtLogin>());
         launch.RepairIfMoved();
 
-        AppCommands commands = new(live, recorder!, settings, new SettingsServices(notifier, launch, theme));
+        Updater updater = new(loggers.CreateLogger<Updater>());
+        AppCommands commands = new(live, recorder!, settings, new SettingsServices(notifier, launch, theme, updater));
+        updater.ExitRequested += (_, _) => commands.Quit();
+        updater.Start();
         notifier.Activated += (_, _) => Dispatcher.InvokeAsync(commands.ShowMainWindow);
         try
         {

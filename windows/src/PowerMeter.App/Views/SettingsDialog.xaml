@@ -65,6 +65,16 @@
                 <TextBlock Text="Theme" VerticalAlignment="Center" />
             </DockPanel>
 
+            <TextBlock Text="Updates" FontWeight="SemiBold" FontSize="12" Opacity="0.75" Margin="0,22,0,6" />
+            <DockPanel>
+                <ui:Button x:Name="UpdateButton" DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center"
+                           Content="Check Now" Click="OnUpdateClick" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="VersionText" />
+                    <TextBlock x:Name="UpdateStatus" FontSize="12" Opacity="0.75" TextWrapping="Wrap" Margin="0,2,0,0" />
+                </StackPanel>
+            </DockPanel>
+
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
                 <ui:Button Content="Close" Click="OnCloseClick" />
             </StackPanel>

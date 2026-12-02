@@ -13,6 +13,7 @@ public partial class SettingsDialog : FluentWindow
     private readonly Notifier? notifier;
     private readonly LaunchAtLogin? launch;
     private readonly ThemeService? theme;
+    private readonly Updater? updater;
 
     public SettingsDialog(AppSettings settings, SettingsServices services)
     {
@@ -23,6 +24,7 @@ public partial class SettingsDialog : FluentWindow
         notifier = services.Notifier;
         launch = services.Launch;
         theme = services.Theme;
+        updater = services.Updater;
 
         CapacityBox.Text = settings.CapacityWh.ToString("G", CultureInfo.InvariantCulture);
         OutageToggle.IsChecked = settings.NotifyOutage;
@@ -39,6 +41,14 @@ public partial class SettingsDialog : FluentWindow
         };
         RefreshNotificationStatus();
         RefreshLaunch();
+
+        if (updater is not null)
+        {
+            updater.Changed += OnUpdaterChanged;
+            Closed += (_, _) => updater.Changed -= OnUpdaterChanged;
+        }
+
+        RefreshUpdates();
     }
 
     /// <summary>Switches apply at once, as on macOS; only the capacity waits for Save, since it is validated.</summary>
@@ -62,6 +72,33 @@ public partial class SettingsDialog : FluentWindow
         settings.Theme = chosen;
         settings.Save();
         theme.Apply(chosen);
+    }
+
+    private void OnUpdateClick(object sender, RoutedEventArgs e)
+    {
+        if (updater is null)
+        {
+            return;
+        }
+
+        if (updater.IsReady)
+        {
+            updater.RestartToUpdate();
+            return;
+        }
+
+        _ = updater.CheckAsync();
+    }
+
+    private void OnUpdaterChanged(object? sender, EventArgs e) => RefreshUpdates();
+
+    private void RefreshUpdates()
+    {
+        VersionText.Text = $"Power Meter {updater?.Version ?? "(version unknown)"}";
+        UpdateStatus.Text = updater?.Status ?? "Updates are not available.";
+        UpdateButton.Visibility = updater is { IsInstalled: true } ? Visibility.Visible : Visibility.Collapsed;
+        UpdateButton.IsEnabled = updater is { IsBusy: false };
+        UpdateButton.Content = updater is { IsReady: true } ? "Restart to Update" : "Check Now";
     }
 
     private void OnLaunchClick(object sender, RoutedEventArgs e) =>
