@@ -1,9 +1,10 @@
 # Plan: Power Meter for Windows (WPF)
 
-Status: **MILESTONES 1-6 DONE, 7 IN PROGRESS** (2026-12-03). The app is merged to `main` (#1) and works
-end to end live against the station: window, tray, toasts, launch at login, theme choice, `.ico`.
-The Velopack installer, update and uninstall are verified on this machine. 114 tests green,
-0 warnings. Left: the docs and the GitHub release (7).
+Status: **ALL MILESTONES DONE** (2026-12-03) except publishing the GitHub release, which needs the
+user (no `gh` on this machine). The app works end to end live against the station: window, tray,
+toasts, launch at login, theme choice, `.ico`; the Velopack installer, update and uninstall are
+verified on this machine. 114 tests green, 0 warnings. `windows/README.md` covers building and
+releasing; the user-facing notes are `project-docs/release-notes/windows-v1.0.0.md`.
 Follows `project-docs/windows-port-handoff.md`; that file and `project-docs/plan.md` §3/§5 stay the
 source of truth for the protocol and behaviour.
 
@@ -267,7 +268,7 @@ Each milestone ends with a report, as the handoff asks.
 | 4 | ✅ **Done.** Main window, full §8 design | Replay **and live**; the flow diagram's centre is the station drawn as a device (handle, screen with charge and level bar, outlets that light while in use, status light green/amber/grey), checked live and at 780×680; the user approved the look. The history chart now always spans the half hour ending now (it used to stretch a few seconds across the card and label an empty one `00:10…00:00`) |
 | 5 | ✅ **Done.** Tray icon + flyout + menu, toasts, settings, recorder, launch at login, single instance | **Done**: tray (icon per DPI and taskbar theme, tooltip, flyout, menu, close-to-tray, Quit, `--minimized`, single instance, Efficiency Mode off). **Toasts**: macOS wording (`AlertText` in Core, tested verbatim), per-switch gating, high priority for outage and low battery, click opens the window, status line + **Send Test Alert** + link in Settings; switches now save on click. Verified live: an outage from `steady-93w.tsv` and the test alert both toasted. **Launch at Login**: `HKCU\…\Run\GrowattPowerMeter` = `"<exe>" --minimized`, read back as the truth; points at the Velopack stub when running from `current\`; repaired at startup only if its exe is gone (a dev build never takes over the installed app's entry); reports Windows' own Startup-apps switch with a link instead of overriding it; warns that a framework-dependent dev build can't start at sign-in. Verified live: on, Windows-off note, repair of a moved path, a sign-in style start to the tray, off. **Theme**: System / Dark / Light in Settings, applied at once to every window; System follows Windows' app mode live (verified by flipping it); Growatt green is the accent on both themes, with explicit shades because WPF-UI's derived ones wash out to a pastel; status text has a darker amber and red on light. **`.ico`**: 16–256 px from `docs/icon.png` by `windows/scripts/make-ico.ps1`, used for the exe and the window. **Open**: toast click → window, to be confirmed by hand |
 | 6 | ✅ **Done.** Packaging with Velopack (§11.1); SmartScreen note in the release notes | `windows/scripts/pack.ps1` → self-contained win-x64 publish → `vpk pack` (≈ 86 MB package, ≈ 93 MB `Setup.exe`). Verified live 2026-12-03: silent install to `%LOCALAPPDATA%\GrowattPowerMeter` with Start-menu and desktop shortcuts and an Apps entry "Power Meter 1.0.0"; the installed app ran self-contained and connected; **Check Now** against the real GitHub releases skipped the macOS release and said up to date; a 1.0.1 test release (delta: 6 of 439 files) downloaded from a local feed and applied on **Restart to Update** in ~5 s; Launch at Login pointed at the stub and started to the tray with no `DOTNET_ROOT`; `Update.exe uninstall` removed the app, shortcuts, Apps entry, Run and StartupApproved values and both toast keys, and kept settings and logs |
-| 7 | Docs: Windows section in `README.md`, `windows/README.md`, release notes, GitHub release | — |
+| 7 | ✅ **Done**, bar publishing. Docs: Windows section in `README.md` (with `docs/windows-screenshot.png`), `windows/README.md`, release notes, GitHub release | README covers both apps; the install links now go to the Releases page rather than `latest`, since the newest release may be the other platform's. Windows releases are tagged `windows-v<version>`. Final `GrowattPowerMeter-win-Setup.exe` 1.0.0 smoke-tested (install, run, uninstall); its SHA-256 is in the release notes. **Open:** create the `windows-v1.0.0` release with every file from `windows/Releases` (the user's step) |
 
 ### 11.0 Test runner: the .NET 10 / xunit.v3 trap
 
