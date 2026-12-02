@@ -90,6 +90,17 @@ public class FormatTests
     }
 
     [Fact]
+    public void SaysHowLongAgoTheLastReadingCame()
+    {
+        DateTimeOffset now = new(2026, 12, 2, 21, 0, 0, TimeSpan.Zero);
+        Assert.Equal("No readings yet", Format.Updated(null, now));
+        Assert.Equal("Updated 0 s ago", Format.Updated(now.AddSeconds(1), now)); // clock skew clamps to 0
+        Assert.Equal("Updated 59 s ago", Format.Updated(now.AddSeconds(-59.9), now));
+        Assert.Equal("Updated 1 m ago", Format.Updated(now.AddSeconds(-60), now));
+        Assert.Equal("Updated 1 h 5 m ago", Format.Updated(now.AddMinutes(-65), now));
+    }
+
+    [Fact]
     public void ShowsADashForUnknownValues()
     {
         Assert.Equal("—", Format.Watts(null));

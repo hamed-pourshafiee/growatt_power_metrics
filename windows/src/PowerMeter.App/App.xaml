@@ -1,7 +1,8 @@
 <Application x:Class="PowerMeter.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:views="clr-namespace:PowerMeter.App.Views">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -17,6 +18,12 @@
             <SolidColorBrush x:Key="GrowattGreenBrush" Color="{StaticResource GrowattGreenColor}" />
             <SolidColorBrush x:Key="AmberBrush" Color="{StaticResource AmberColor}" />
             <SolidColorBrush x:Key="RedBrush" Color="{StaticResource RedColor}" />
+
+            <!-- Shared by the main window and the tray flyout, so both format readings identically. -->
+            <views:ReadingConverter x:Key="Reading" />
+            <views:ConnectionLabelConverter x:Key="ConnectionLabel" />
+            <views:ConnectionBrushConverter x:Key="ConnectionBrush" />
+            <views:PercentToDoubleConverter x:Key="PercentDouble" />
 
             <Style x:Key="CardStyle" TargetType="Border">
                 <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />

@@ -79,15 +79,8 @@ public partial class PowerFlowDiagram : UserControl
     /// </summary>
     private void ShowStationFace(Telemetry? telemetry, bool onBattery)
     {
-        int percent = Math.Clamp(telemetry?.BatteryPercent ?? 0, 0, 100);
-        LevelFilled.Width = new GridLength(percent, GridUnitType.Star);
-        LevelEmpty.Width = new GridLength(100 - percent, GridUnitType.Star);
-        LevelFill.Background = Resource(Level switch
-        {
-            BatteryLevel.Critical => "RedBrush",
-            BatteryLevel.Warning => "AmberBrush",
-            _ => "GrowattGreenBrush",
-        });
+        LevelMeter.Percent = telemetry?.BatteryPercent;
+        LevelMeter.Level = Level;
 
         // The store keeps an empty Telemetry, not null, until the first battery frame arrives.
         string light = telemetry?.BatteryPercent is null ? "DeviceIdleBrush" : onBattery ? "AmberBrush" : "GrowattGreenBrush";

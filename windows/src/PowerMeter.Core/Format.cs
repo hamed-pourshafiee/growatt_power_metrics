@@ -33,4 +33,21 @@ public static class Format
             : wholeHours.ToString(CultureInfo.InvariantCulture) + " h "
                 + rest.ToString(CultureInfo.InvariantCulture) + " m";
     }
+
+    /// <summary>
+    /// "Updated 4 s ago" under a minute, then "Updated 2 m ago" / "Updated 1 h 5 m ago", or
+    /// "No readings yet" — the macOS panel's footer. Seconds truncate, as Swift's <c>Int()</c> does.
+    /// </summary>
+    public static string Updated(DateTimeOffset? at, DateTimeOffset now)
+    {
+        if (at is not { } updated)
+        {
+            return "No readings yet";
+        }
+
+        int seconds = Math.Max(0, (int)(now - updated).TotalSeconds);
+        return seconds < 60
+            ? $"Updated {seconds.ToString(CultureInfo.InvariantCulture)} s ago"
+            : $"Updated {Duration(seconds / 3600.0)} ago";
+    }
 }

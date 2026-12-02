@@ -1,9 +1,10 @@
 # Plan: Power Meter for Windows (WPF)
 
-Status: **MILESTONE 4 IN PROGRESS** (2026-12-02). Core ported, 107 tests green, the main window
-laid out per §8 and checked at default and minimum size from recordings. The Bluetooth radio is now
-on and the scanner works (≈200 adverts / 30 s), but the station isn't advertising — it is held by
-another central (macOS or Android app) or switched off — so the live check waits on the user (§11). The four handoff §12 questions are answered (§13). Follows `project-docs/windows-port-handoff.md`;
+Status: **MILESTONE 5 IN PROGRESS** (2026-12-02). Core ported, 108 tests green. **Live against the
+station works**: found, connected and streaming in ~9 s (§11). The power-flow centre is now drawn as the
+station itself. The tray is in: live battery icon, tooltip, summary flyout, menu, close-to-tray, Quit,
+`--minimized`, single instance. Still to do in milestone 5: toasts, launch at login, theme choice, `.ico`.
+The four handoff §12 questions are answered (§13). Follows `project-docs/windows-port-handoff.md`;
 that file and `project-docs/plan.md` §3/§5 stay the source of truth for the protocol and behaviour.
 Nothing has been built or installed yet.
 
@@ -240,8 +241,11 @@ This agent is in WSL2; WPF builds and runs on Windows. Verified working, so no f
      framework-dependent apphost `.exe` only probes the *machine-wide* runtime, so without it the
      app dies on a "You must install .NET Desktop Runtime" dialog even though the runtime is
      installed. (The shipped Velopack build is self-contained, so this is a dev-loop concern only.)
-  2. Launch with `UseShellExecute = false` from a **local** copy of the build output
-     (`%LOCALAPPDATA%\PowerMeterDev`), not from the UNC path.
+  2. Launch from a **local** copy of the build output (`%LOCALAPPDATA%\PowerMeterDev\app`), not
+     from the UNC path, with **`Start-Process`** (it inherits `DOTNET_ROOT` from the calling shell).
+     *Not* `ProcessStartInfo { UseShellExecute = false }`: the child inherits the WSL interop
+     console handles and was gone about a minute after the launching `powershell.exe` returned, with
+     no crash recorded (seen 2026-12-02).
 - Screenshots for the look review: `Graphics.CopyFromScreen` after waiting for `MainWindowHandle`,
   writing PNGs I read back directly — verified end to end on a scratch WPF app. The desktop is
   **1536×960 logical**, so the 960×640 default window and the 780×580 minimum both fit with room
@@ -255,9 +259,9 @@ Each milestone ends with a report, as the handoff asks.
 |---|---|---|
 | 1 | Plan approved, questions answered | this file |
 | 2 | ✅ **Done.** Solution skeleton; `PowerMeter.Core` + all §9 tests | `dotnet test` **77 passed, 0 failed**; `dotnet build -c Release --no-incremental` **0 warnings, 0 errors**; every file ≤ 216 lines |
-| 3 | 🟡 **Replay path done, live check blocked.** `ITelemetrySource`, `ReplaySource`, `DispatcherSource`, `BleClient`, `AppSettings`, rolling file log, debug window | `dotnet test` **105 passed, 0 failed**; whole solution builds **0 warnings**; `--replay` drives the real UI correctly (AC in 443 W, out 94 + 22 USB = 116 W, Charging). **Live blocked: the Windows Bluetooth radio is off** — the app detects it and shows "Bluetooth is off", which is itself the §5.4 behaviour working |
-| 4 | 🟡 Main window, full §8 design, driven by `--replay` then by the device | **Replay look done**: connection pill moved into the title bar, chart legend into its card header (plot ≈4× taller), battery axis 0/50/100 %, healthy ring green-only (amber now strictly means ≤ 20 %), checked at 960×760 and 780×680. BLE scanner gained a `Stopped` handler (restarts instead of hanging on "Searching") and a 30 s "heard N adverts" log line. **Waiting on**: the station to be free for a live run, and the user's review of the look |
-| 5 | Tray icon + flyout + menu, toasts, settings, recorder, launch at login, single instance | handoff §10 items 4–8 |
+| 3 | ✅ **Done.** `ITelemetrySource`, `ReplaySource`, `DispatcherSource`, `BleClient`, `AppSettings`, rolling file log, debug window | `--replay` drives the real UI; **live 2026-12-02**: `YIchu:98A3164B29D0` found at −62 dBm, link up in 6 s, ABF1 subscribed, readings flowing (106 W in, 98 W out, 100 %, 33.28 V, 34.9 °C). First service discovery always throws `0x80070016` and the retry succeeds; after a killed process the next connect can get ABF1 `AccessDenied` once and recovers by itself in ~20 s |
+| 4 | 🟡 Main window, full §8 design | Replay **and live** look done; the flow diagram's centre is now the station drawn as a device (handle, screen with charge and level bar, outlets that light while in use, status light green/amber/grey), checked live and at 780×680. **Open**: the user's final look review; history chart stretches a few seconds across the whole 30-minute width and shows `00:10…00:00` when empty |
+| 5 | 🟡 Tray icon + flyout + menu, toasts, settings, recorder, launch at login, single instance | **Done**: tray icon drawn per DPI (20 px here) and theme, `Power Meter` + tooltip, left-click flyout (380 px, the macOS panel), right-click menu, double-click opens, close hides to tray, Quit exits, `--minimized`/Start Minimised, single instance (a second copy shows the first and exits), Efficiency Mode off. **Open**: toasts + AUMID + Send Test Alert, launch at login (the toggle saves but does nothing yet), theme choice (fixed dark), `.ico` |
 | 6 | Packaging with Velopack (§11.1); SmartScreen note in the release notes | an installer the user can run on a clean folder, and an update that lands over it |
 | 7 | Docs: Windows section in `README.md`, `windows/README.md`, release notes, GitHub release | — |
 

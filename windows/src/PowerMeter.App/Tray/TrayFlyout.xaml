@@ -1,0 +1,165 @@
+<UserControl x:Class="PowerMeter.App.Tray.TrayFlyout"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:PowerMeter.App.Controls"
+             Width="380"
+             Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+             FontFamily="Segoe UI Variable Text, Segoe UI"
+             AutomationProperties.Name="Power Meter summary">
+    <UserControl.Resources>
+        <Style x:Key="GroupTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="2,0,0,4" />
+        </Style>
+        <Style x:Key="Group" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="10,4" />
+        </Style>
+        <!-- Smaller than the window's buttons, as the macOS panel's are, so two fit on a row. -->
+        <Style x:Key="Action" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="10,5" />
+        </Style>
+    </UserControl.Resources>
+
+    <!-- The margin leaves room for the shadow inside the transparent popup. -->
+    <Grid Margin="10">
+        <Border CornerRadius="8" Background="{DynamicResource ApplicationBackgroundBrush}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.45" />
+            </Border.Effect>
+        </Border>
+        <Border CornerRadius="8" Padding="16,14" BorderThickness="1"
+                Background="{DynamicResource ApplicationBackgroundBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+            <StackPanel>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="7" Height="7" VerticalAlignment="Center"
+                                 Fill="{Binding Connection, Converter={StaticResource ConnectionBrush}}" />
+                        <TextBlock Margin="6,0,0,0" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   Text="{Binding Connection, Converter={StaticResource ConnectionLabel}}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding DeviceName}" FontSize="14" FontWeight="SemiBold" />
+                </DockPanel>
+
+                <DockPanel Margin="0,6,0,0">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding StatusLine}" VerticalAlignment="Bottom"
+                               Margin="8,0,0,9" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <TextBlock FontSize="40" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular"
+                               Text="{Binding Telemetry.BatteryPercent, Converter={StaticResource Reading}, ConverterParameter=percent}" />
+                </DockPanel>
+
+                <controls:LevelBar Height="6" Margin="0,2,0,14"
+                                   Percent="{Binding Telemetry.BatteryPercent}" Level="{Binding Level}"
+                                   TrackBrush="{DynamicResource ControlStrokeColorDefaultBrush}" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Input" Style="{StaticResource GroupTitle}" />
+                        <Border Style="{StaticResource Group}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition /><RowDefinition /><RowDefinition />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="AC" Style="{StaticResource RowLabelStyle}" />
+                                <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource RowValueStyle}"
+                                           Text="{Binding Telemetry.InputACW, Converter={StaticResource Reading}, ConverterParameter=watts}" />
+                                <TextBlock Grid.Row="1" Text="Solar" Style="{StaticResource RowLabelStyle}" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource RowValueStyle}"
+                                           Text="{Binding Telemetry.InputSolarW, Converter={StaticResource Reading}, ConverterParameter=watts}" />
+                                <TextBlock Grid.Row="2" Text="Total" Style="{StaticResource RowLabelStyle}" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource RowValueStyle}"
+                                           Text="{Binding Telemetry.InputTotalW, Converter={StaticResource Reading}, ConverterParameter=watts}" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Output" Style="{StaticResource GroupTitle}" />
+                        <Border Style="{StaticResource Group}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition /><RowDefinition /><RowDefinition />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="AC" Style="{StaticResource RowLabelStyle}" />
+                                <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource RowValueStyle}"
+                                           Text="{Binding Telemetry.OutputACW, Converter={StaticResource Reading}, ConverterParameter=watts}" />
+                                <TextBlock Grid.Row="1" Text="USB" Style="{StaticResource RowLabelStyle}" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource RowValueStyle}"
+                                           Text="{Binding Telemetry.OutputUSBW, Converter={StaticResource Reading}, ConverterParameter=watts}" />
+                                <TextBlock Grid.Row="2" Text="Total" Style="{StaticResource RowLabelStyle}" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource RowValueStyle}"
+                                           Text="{Binding Telemetry.OutputTotalW, Converter={StaticResource Reading}, ConverterParameter=watts}" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Battery" Style="{StaticResource GroupTitle}" Margin="2,12,0,4" />
+                <Border Style="{StaticResource Group}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="Voltage" Style="{StaticResource RowLabelStyle}" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource RowValueStyle}"
+                                   Text="{Binding Telemetry.BatteryVoltageV, Converter={StaticResource Reading}, ConverterParameter='2 V'}" />
+                        <TextBlock Grid.Row="1" Text="Current" Style="{StaticResource RowLabelStyle}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource RowValueStyle}"
+                                   Text="{Binding Telemetry.BatteryCurrentA, Converter={StaticResource Reading}, ConverterParameter='2 A'}" />
+                        <TextBlock Grid.Row="2" Text="Power" Style="{StaticResource RowLabelStyle}" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource RowValueStyle}"
+                                   Text="{Binding Telemetry.BatteryPowerW, Converter={StaticResource Reading}, ConverterParameter='0 W'}" />
+                        <TextBlock Grid.Row="3" Text="Temperature" Style="{StaticResource RowLabelStyle}" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource RowValueStyle}"
+                                   Text="{Binding Telemetry.BatteryTemperatureC, Converter={StaticResource Reading}, ConverterParameter='1 °C'}" />
+                    </Grid>
+                </Border>
+
+                <Border Height="1" Margin="0,14,0,10" Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
+
+                <TextBlock x:Name="UpdatedText" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <TextBlock x:Name="RecordingText" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
+                           Foreground="{StaticResource AmberBrush}" Visibility="Collapsed" />
+
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <ui:Button x:Name="ReleaseButton" Style="{StaticResource Action}"
+                               Content="Release for Android App" Click="OnReleaseClick" />
+                    <ui:Button x:Name="RecordButton" Style="{StaticResource Action}" Margin="8,0,0,0"
+                               Content="Record Raw Frames" Click="OnRecordClick" />
+                </StackPanel>
+                <DockPanel Margin="0,8,0,0">
+                    <ui:Button DockPanel.Dock="Right" Style="{StaticResource Action}" Content="Quit" Click="OnQuitClick" />
+                    <StackPanel Orientation="Horizontal">
+                        <ui:Button Style="{StaticResource Action}" Content="Open Power Meter" Click="OnOpenClick" />
+                        <ui:Button Style="{StaticResource Action}" Margin="8,0,0,0" Content="Settings…"
+                                   Click="OnSettingsClick" />
+                    </StackPanel>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

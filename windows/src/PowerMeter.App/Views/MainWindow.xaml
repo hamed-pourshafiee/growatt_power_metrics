@@ -13,13 +13,6 @@
                  Icon="pack://application:,,,/Assets/icon.png"
                  FontFamily="Segoe UI Variable Text, Segoe UI">
 
-    <ui:FluentWindow.Resources>
-        <views:ReadingConverter x:Key="Reading" />
-        <views:ConnectionLabelConverter x:Key="ConnectionLabel" />
-        <views:ConnectionBrushConverter x:Key="ConnectionBrush" />
-        <views:PercentToDoubleConverter x:Key="PercentDouble" />
-    </ui:FluentWindow.Resources>
-
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
