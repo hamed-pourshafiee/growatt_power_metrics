@@ -111,15 +111,22 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// The tray icon, and the window unless asked to start hidden. If the tray icon can't be made,
+    /// Toasts for the store's alerts (a click opens the window), the tray icon, and the window
+    /// unless asked to start hidden. If the tray icon can't be made,
     /// the window always shows and closing it quits, so the app is never running out of reach.
     /// </summary>
     private void ShowShell(string[] args, AppSettings settings, ILogger log)
     {
-        AppCommands commands = new(store!, recorder!, settings);
+        TelemetryStore live = store!;
+        ILoggerFactory loggers = loggerFactory!;
+        Notifier notifier = new(settings, loggers.CreateLogger<Notifier>());
+        live.AlertRaised += (_, alert) => notifier.Post(alert, live.HoursRemaining);
+
+        AppCommands commands = new(live, recorder!, settings, notifier);
+        notifier.Activated += (_, _) => Dispatcher.InvokeAsync(commands.ShowMainWindow);
         try
         {
-            tray = new TrayController(commands, loggerFactory!.CreateLogger<TrayController>());
+            tray = new TrayController(commands, loggers.CreateLogger<TrayController>());
         }
         catch (Exception error) when (error is InvalidOperationException or ExternalException)
         {

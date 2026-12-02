@@ -34,12 +34,21 @@
             <TextBlock Text="Used for the time-left estimate." FontSize="12" Opacity="0.6" Margin="0,6,0,0" />
 
             <TextBlock Text="Notifications" FontWeight="SemiBold" FontSize="12" Opacity="0.75" Margin="0,22,0,6" />
-            <ui:ToggleSwitch x:Name="OutageToggle" Content="Outage Alerts" Margin="0,4" />
-            <ui:ToggleSwitch x:Name="LowBatteryToggle" Content="Low Battery Alerts" Margin="0,4" />
+            <ui:ToggleSwitch x:Name="OutageToggle" Content="Outage Alerts" Margin="0,4" Click="OnSwitchClick" />
+            <ui:ToggleSwitch x:Name="LowBatteryToggle" Content="Low Battery Alerts" Margin="0,4" Click="OnSwitchClick" />
+            <TextBlock x:Name="NotificationStatus" FontSize="12" Opacity="0.75" TextWrapping="Wrap" Margin="0,8,0,0" />
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <ui:Button Content="Send Test Alert" Click="OnTestAlertClick" />
+                <TextBlock VerticalAlignment="Center" Margin="14,0,0,0" FontSize="12">
+                    <Hyperlink Click="OnNotificationSettingsClick">Windows notification settings</Hyperlink>
+                </TextBlock>
+            </StackPanel>
+            <TextBlock x:Name="NotificationProblem" Foreground="#E5484D" FontSize="12" TextWrapping="Wrap"
+                       Margin="0,6,0,0" Visibility="Collapsed" />
 
             <TextBlock Text="Startup" FontWeight="SemiBold" FontSize="12" Opacity="0.75" Margin="0,22,0,6" />
-            <ui:ToggleSwitch x:Name="LaunchToggle" Content="Launch at Login" Margin="0,4" />
-            <ui:ToggleSwitch x:Name="MinimisedToggle" Content="Start Minimised" Margin="0,4" />
+            <ui:ToggleSwitch x:Name="LaunchToggle" Content="Launch at Login" Margin="0,4" Click="OnSwitchClick" />
+            <ui:ToggleSwitch x:Name="MinimisedToggle" Content="Start Minimised" Margin="0,4" Click="OnSwitchClick" />
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
                 <ui:Button Content="Close" Click="OnCloseClick" />

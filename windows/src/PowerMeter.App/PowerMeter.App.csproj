@@ -20,6 +20,8 @@
 
   <ItemGroup>
     <Resource Include="Assets\icon.png" />
+    <!-- Also as a file beside the exe: the toast registration's IconUri needs a path. -->
+    <Content Include="Assets\icon.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

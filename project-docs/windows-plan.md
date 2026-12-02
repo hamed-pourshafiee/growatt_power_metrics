@@ -3,7 +3,8 @@
 Status: **MILESTONE 5 IN PROGRESS** (2026-12-02). Core ported, 108 tests green. **Live against the
 station works**: found, connected and streaming in ~9 s (§11). The power-flow centre is now drawn as the
 station itself. The tray is in: live battery icon, tooltip, summary flyout, menu, close-to-tray, Quit,
-`--minimized`, single instance. Still to do in milestone 5: toasts, launch at login, theme choice, `.ico`.
+`--minimized`, single instance. Toasts are in (outage, restored, 20 %, 10 %, test), with status and
+**Send Test Alert** in Settings. Still to do in milestone 5: launch at login, theme choice, `.ico`.
 The four handoff §12 questions are answered (§13). Follows `project-docs/windows-port-handoff.md`;
 that file and `project-docs/plan.md` §3/§5 stay the source of truth for the protocol and behaviour.
 Nothing has been built or installed yet.
@@ -55,7 +56,7 @@ Done when:
 | MVVM | **CommunityToolkit.Mvvm 8.4.2** | `[ObservableProperty]` / `[RelayCommand]` source generators. |
 | Tray | **H.NotifyIcon.Wpf 2.4.1** | Verified `net10.0-windows7.0` asset; WPF has no tray support. |
 | Chart | **LiveChartsCore.SkiaSharpView.WPF 2.2.0** | Latest stable; ships `net8.0-windows10.0.19041`, which a `net10.0-windows10.0.19041.0` app consumes fine. |
-| Toasts | **Microsoft.Toolkit.Uwp.Notifications 7.1.3** | Still the unpackaged-desktop path (`ToastContentBuilder` + `ToastNotificationManagerCompat`); `CommunityToolkit.WinUI.Notifications` 7.1.2 is the WinUI 3 variant, not for WPF. Needs the AUMID registration in §6. |
+| Toasts | **WinRT `ToastNotificationManager` directly, no package** (changed 2026-12-02) | The planned `Microsoft.Toolkit.Uwp.Notifications` is archived, and what it adds over the built-in API (a COM activator that relaunches a closed app on click) buys nothing here: the app is always running in the tray, so the in-process `Activated` event is enough. The app registers its own AUMID (`Growatt.PowerMeter`) under `HKCU\Software\Classes\AppUserModelId`, verified live: toasts show "Power Meter" with its icon. |
 | Logging | **Microsoft.Extensions.Logging 10.0.15** + a small rolling-file provider | Matches the chosen runtime band (11.0.0 exists but is for .NET 11). Repo rule: log every error with context, swallow nothing. |
 | Tests | **xunit.v3 4.0.3** + Microsoft.NET.Test.Sdk 18.12.0 + xunit.runner.visualstudio 4.0.1 | Current xUnit line, wired by hand (the SDK's `xunit` template still scaffolds v2) and run under plain `dotnet test` with no Visual Studio present. |
 | Trimming | **off** | Not supported for WPF. `PublishSingleFile` is fine. |
@@ -107,6 +108,11 @@ App layer, taking behaviour and wording from `Sources/PowerMeter` but structured
 | `MenuBarLabel.swift` | `Services/TrayIconRenderer.cs` (live icon) + the tooltip string |
 
 Repo rules hold: every file ≤ 300 lines, every method ≤ 50 lines.
+
+**Toast facts found live (2026-12-02).** For an unpackaged app, `ToastNotifier.Setting` throws
+`0x80070490` (not found) until the app has shown its first toast; Windows then creates its
+`Notifications\Settings\Growatt.PowerMeter` entry and reports `Enabled`. The Settings status line treats
+the not-found case as allowed, with a note, instead of an error.
 
 ## 6. Swift → C# traps to get right (the risky part of the port)
 
@@ -261,7 +267,7 @@ Each milestone ends with a report, as the handoff asks.
 | 2 | ✅ **Done.** Solution skeleton; `PowerMeter.Core` + all §9 tests | `dotnet test` **77 passed, 0 failed**; `dotnet build -c Release --no-incremental` **0 warnings, 0 errors**; every file ≤ 216 lines |
 | 3 | ✅ **Done.** `ITelemetrySource`, `ReplaySource`, `DispatcherSource`, `BleClient`, `AppSettings`, rolling file log, debug window | `--replay` drives the real UI; **live 2026-12-02**: `YIchu:98A3164B29D0` found at −62 dBm, link up in 6 s, ABF1 subscribed, readings flowing (106 W in, 98 W out, 100 %, 33.28 V, 34.9 °C). First service discovery always throws `0x80070016` and the retry succeeds; after a killed process the next connect can get ABF1 `AccessDenied` once and recovers by itself in ~20 s |
 | 4 | 🟡 Main window, full §8 design | Replay **and live** look done; the flow diagram's centre is now the station drawn as a device (handle, screen with charge and level bar, outlets that light while in use, status light green/amber/grey), checked live and at 780×680. **Open**: the user's final look review; history chart stretches a few seconds across the whole 30-minute width and shows `00:10…00:00` when empty |
-| 5 | 🟡 Tray icon + flyout + menu, toasts, settings, recorder, launch at login, single instance | **Done**: tray icon drawn per DPI (20 px here) and theme, `Power Meter` + tooltip, left-click flyout (380 px, the macOS panel), right-click menu, double-click opens, close hides to tray, Quit exits, `--minimized`/Start Minimised, single instance (a second copy shows the first and exits), Efficiency Mode off. **Open**: toasts + AUMID + Send Test Alert, launch at login (the toggle saves but does nothing yet), theme choice (fixed dark), `.ico` |
+| 5 | 🟡 Tray icon + flyout + menu, toasts, settings, recorder, launch at login, single instance | **Done**: tray (icon per DPI and taskbar theme, tooltip, flyout, menu, close-to-tray, Quit, `--minimized`, single instance, Efficiency Mode off). **Toasts**: macOS wording (`AlertText` in Core, tested verbatim), per-switch gating, high priority for outage and low battery, click opens the window, status line + **Send Test Alert** + link in Settings; switches now save on click. Verified live: an outage from `steady-93w.tsv` and the test alert both toasted. **Open**: launch at login (the toggle saves but does nothing yet), theme choice (fixed dark), `.ico`; toast click → window still to be confirmed by hand |
 | 6 | Packaging with Velopack (§11.1); SmartScreen note in the release notes | an installer the user can run on a clean folder, and an update that lands over it |
 | 7 | Docs: Windows section in `README.md`, `windows/README.md`, release notes, GitHub release | — |
 
@@ -299,6 +305,9 @@ knowing before anyone "fixes" the test project back to the familiar shape.
 - **Launch at login points at the Velopack stub**, `%LOCALAPPDATA%\GrowattPowerMeter\PowerMeter.exe`,
   not at `current\PowerMeter.exe`: the stub is what survives an update. The registry value is
   rewritten on each launch if it has drifted, so an update can't silently break autostart.
+- **The uninstall hook deletes the toast registration**: `HKCU\Software\Classes\AppUserModelId\Growatt.PowerMeter`
+  (and Windows' own `...\Notifications\Settings\Growatt.PowerMeter`), or Windows keeps listing
+  Power Meter under Settings → Notifications after it is gone.
 - Velopack's own installer is unsigned too, so the SmartScreen note in the release notes covers
   the first run of the installer, not just the exe.
 
