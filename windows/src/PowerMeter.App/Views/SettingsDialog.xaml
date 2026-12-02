@@ -1,0 +1,62 @@
+<ui:FluentWindow x:Class="PowerMeter.App.Views.SettingsDialog"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 Title="Settings"
+                 Width="440" SizeToContent="Height"
+                 ResizeMode="NoResize"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round"
+                 WindowStartupLocation="CenterOwner"
+                 FontFamily="Segoe UI Variable Text, Segoe UI">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="Settings" ShowMaximize="False" ShowMinimize="False" />
+
+        <StackPanel Grid.Row="1" Margin="24,8,24,24">
+            <TextBlock Text="Battery Capacity (Wh)" FontWeight="SemiBold" FontSize="12" Opacity="0.75" />
+            <Grid Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ui:TextBox x:Name="CapacityBox" Grid.Column="0" PlaceholderText="1000"
+                            KeyDown="OnCapacityKeyDown" />
+                <ui:Button Grid.Column="1" Content="Save" Margin="8,0,0,0" Click="OnSaveClick" />
+            </Grid>
+            <TextBlock x:Name="CapacityError" Foreground="#E5484D" FontSize="12" Margin="0,6,0,0"
+                       TextWrapping="Wrap" Visibility="Collapsed" />
+            <TextBlock Text="Used for the time-left estimate." FontSize="12" Opacity="0.6" Margin="0,6,0,0" />
+
+            <TextBlock Text="Notifications" FontWeight="SemiBold" FontSize="12" Opacity="0.75" Margin="0,22,0,6" />
+            <ui:ToggleSwitch x:Name="OutageToggle" Content="Outage Alerts" Margin="0,4" Click="OnSwitchClick" />
+            <ui:ToggleSwitch x:Name="LowBatteryToggle" Content="Low Battery Alerts" Margin="0,4" Click="OnSwitchClick" />
+            <TextBlock x:Name="NotificationStatus" FontSize="12" Opacity="0.75" TextWrapping="Wrap" Margin="0,8,0,0" />
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <ui:Button Content="Send Test Alert" Click="OnTestAlertClick" />
+                <TextBlock VerticalAlignment="Center" Margin="14,0,0,0" FontSize="12">
+                    <Hyperlink Click="OnNotificationSettingsClick">Windows notification settings</Hyperlink>
+                </TextBlock>
+            </StackPanel>
+            <TextBlock x:Name="NotificationProblem" Foreground="#E5484D" FontSize="12" TextWrapping="Wrap"
+                       Margin="0,6,0,0" Visibility="Collapsed" />
+
+            <TextBlock Text="Startup" FontWeight="SemiBold" FontSize="12" Opacity="0.75" Margin="0,22,0,6" />
+            <ui:ToggleSwitch x:Name="LaunchToggle" Content="Launch at Login" Margin="0,4" Click="OnLaunchClick" />
+            <TextBlock x:Name="LaunchNote" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,6" Visibility="Collapsed" />
+            <TextBlock x:Name="StartupLinkLine" FontSize="12" Margin="0,4,0,4" Visibility="Collapsed">
+                <Hyperlink Click="OnStartupSettingsClick">Windows startup settings</Hyperlink>
+            </TextBlock>
+            <ui:ToggleSwitch x:Name="MinimisedToggle" Content="Start Minimised" Margin="0,4" Click="OnSwitchClick" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                <ui:Button Content="Close" Click="OnCloseClick" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>

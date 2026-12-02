@@ -1,0 +1,37 @@
+<UserControl x:Class="PowerMeter.App.Controls.BatteryRing"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             MinWidth="150" MinHeight="150">
+    <Grid x:Name="Root" SizeChanged="OnSizeChanged">
+        <Path x:Name="Track"
+              StrokeThickness="20"
+              StrokeStartLineCap="Round"
+              StrokeEndLineCap="Round"
+              Stroke="{DynamicResource ControlStrokeColorDefaultBrush}"
+              Opacity="0.55" />
+
+        <!-- Soft glow under the live arc; cheap and keeps the gauge from looking flat. -->
+        <Path x:Name="Glow"
+              StrokeThickness="20"
+              StrokeStartLineCap="Round"
+              StrokeEndLineCap="Round"
+              Opacity="0.35">
+            <Path.Effect>
+                <BlurEffect Radius="18" />
+            </Path.Effect>
+        </Path>
+
+        <Path x:Name="Value"
+              StrokeThickness="20"
+              StrokeStartLineCap="Round"
+              StrokeEndLineCap="Round" />
+
+        <TextBlock x:Name="PercentText"
+                   FontSize="56"
+                   FontWeight="SemiBold"
+                   VerticalAlignment="Center"
+                   HorizontalAlignment="Center"
+                   Typography.NumeralAlignment="Tabular"
+                   Text="—" />
+    </Grid>
+</UserControl>
