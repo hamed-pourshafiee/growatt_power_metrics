@@ -1,0 +1,47 @@
+<Application x:Class="PowerMeter.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemesDictionary Theme="Dark" />
+                <ui:ControlsDictionary />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Growatt green, measured from the logo; amber and red from the handoff palette. -->
+            <Color x:Key="GrowattGreenColor">#7EC137</Color>
+            <Color x:Key="AmberColor">#FFC542</Color>
+            <Color x:Key="RedColor">#E5484D</Color>
+            <SolidColorBrush x:Key="GrowattGreenBrush" Color="{StaticResource GrowattGreenColor}" />
+            <SolidColorBrush x:Key="AmberBrush" Color="{StaticResource AmberColor}" />
+            <SolidColorBrush x:Key="RedBrush" Color="{StaticResource RedColor}" />
+
+            <Style x:Key="CardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="16,14" />
+            </Style>
+
+            <Style x:Key="CardTitleStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Opacity" Value="0.7" />
+                <Setter Property="Margin" Value="0,0,0,10" />
+            </Style>
+
+            <Style x:Key="RowLabelStyle" TargetType="TextBlock">
+                <Setter Property="Opacity" Value="0.65" />
+                <Setter Property="Margin" Value="0,3" />
+            </Style>
+
+            <Style x:Key="RowValueStyle" TargetType="TextBlock">
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="Margin" Value="0,3" />
+                <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

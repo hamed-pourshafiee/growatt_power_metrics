@@ -1,0 +1,97 @@
+<UserControl x:Class="PowerMeter.App.Controls.PowerFlowDiagram"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="NodeBorder" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="MinWidth" Value="104" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="NodeName" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Opacity" Value="0.65" />
+        </Style>
+        <Style x:Key="NodeValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+        </Style>
+        <Style x:Key="Connector" TargetType="Path">
+            <Setter Property="StrokeThickness" Value="2.5" />
+            <Setter Property="StrokeDashCap" Value="Round" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Stretch" Value="None" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="4,4">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" MinWidth="40" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" MinWidth="40" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource NodeBorder}" Margin="0,0,0,6">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Grid" Style="{StaticResource NodeName}" />
+                    <Border x:Name="OutageChip" CornerRadius="4" Padding="4,0" Margin="6,0,0,0"
+                            Visibility="Collapsed" Background="#33E5484D">
+                        <TextBlock Text="OUTAGE" FontSize="9" FontWeight="SemiBold" Foreground="#E5484D" />
+                    </Border>
+                </StackPanel>
+                <TextBlock x:Name="GridValue" Style="{StaticResource NodeValue}" Text="—" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource NodeBorder}" Margin="0,6,0,0">
+            <StackPanel>
+                <TextBlock Text="Solar" Style="{StaticResource NodeName}" />
+                <TextBlock x:Name="SolarValue" Style="{StaticResource NodeValue}" Text="—" />
+            </StackPanel>
+        </Border>
+
+        <Path x:Name="GridFlow" Grid.Row="0" Grid.Column="1" Style="{StaticResource Connector}" />
+        <Path x:Name="SolarFlow" Grid.Row="1" Grid.Column="1" Style="{StaticResource Connector}" />
+
+        <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="2"
+                Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                BorderThickness="1" CornerRadius="10" Padding="16,12" VerticalAlignment="Center">
+            <StackPanel>
+                <TextBlock Text="Battery" Style="{StaticResource NodeName}" HorizontalAlignment="Center" />
+                <TextBlock x:Name="BatteryValue" FontSize="22" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" Typography.NumeralAlignment="Tabular" Text="—" />
+                <TextBlock x:Name="BatteryWatts" FontSize="11" Opacity="0.65"
+                           HorizontalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+            </StackPanel>
+        </Border>
+
+        <Path x:Name="AcFlow" Grid.Row="0" Grid.Column="3" Style="{StaticResource Connector}" />
+        <Path x:Name="UsbFlow" Grid.Row="1" Grid.Column="3" Style="{StaticResource Connector}" />
+
+        <Border Grid.Row="0" Grid.Column="4" Style="{StaticResource NodeBorder}" Margin="0,0,0,6">
+            <StackPanel>
+                <TextBlock Text="AC Out" Style="{StaticResource NodeName}" />
+                <TextBlock x:Name="AcValue" Style="{StaticResource NodeValue}" Text="—" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Grid.Column="4" Style="{StaticResource NodeBorder}" Margin="0,6,0,0">
+            <StackPanel>
+                <TextBlock Text="USB Out" Style="{StaticResource NodeName}" />
+                <TextBlock x:Name="UsbValue" Style="{StaticResource NodeValue}" Text="—" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

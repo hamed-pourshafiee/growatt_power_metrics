@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- xunit.v3 test projects are self-executing under Microsoft.Testing.Platform. The .NET 10
+         SDK no longer runs them through VSTest, so there is no Microsoft.NET.Test.Sdk here and
+         `dotnet test` is opted in to the new runner by windows/global.json. -->
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerMeter.Core\PowerMeter.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Linked, not copied: one set of recordings for the macOS and Windows suites, so they
+         cannot drift. Recorded from the device on 2026-11-28; never edit them. -->
+    <Content Include="..\..\..\Tests\PowerMeterCoreTests\Fixtures\*.tsv"
+             LinkBase="Fixtures"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>
