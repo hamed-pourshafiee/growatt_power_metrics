@@ -20,6 +20,10 @@ public partial class PowerFlowDiagram : UserControl
         nameof(PowerSource), typeof(PowerSource), typeof(PowerFlowDiagram),
         new PropertyMetadata(PowerSource.Unknown, OnChanged));
 
+    public static readonly DependencyProperty LevelProperty = DependencyProperty.Register(
+        nameof(Level), typeof(BatteryLevel), typeof(PowerFlowDiagram),
+        new PropertyMetadata(BatteryLevel.Healthy, OnChanged));
+
     public PowerFlowDiagram()
     {
         InitializeComponent();
@@ -39,6 +43,13 @@ public partial class PowerFlowDiagram : UserControl
         set => SetValue(PowerSourceProperty, value);
     }
 
+    /// <summary>The store's battery band, so the station's charge bar matches the ring's colour.</summary>
+    public BatteryLevel Level
+    {
+        get => (BatteryLevel)GetValue(LevelProperty);
+        set => SetValue(LevelProperty, value);
+    }
+
     private static void OnChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e) =>
         ((PowerFlowDiagram)sender).Refresh();
 
@@ -54,6 +65,7 @@ public partial class PowerFlowDiagram : UserControl
         BatteryValue.Text = Format.Percent(telemetry?.BatteryPercent);
         BatteryWatts.Text = Format.Decimal(telemetry?.BatteryPowerW, 0, "W");
         OutageChip.Visibility = onBattery ? Visibility.Visible : Visibility.Collapsed;
+        ShowStationFace(telemetry, onBattery);
 
         Flow(GridFlow, onBattery ? 0 : telemetry?.InputACW ?? 0, "GrowattGreenBrush");
         Flow(SolarFlow, telemetry?.InputSolarW ?? 0, "AmberBrush");
@@ -61,14 +73,48 @@ public partial class PowerFlowDiagram : UserControl
         Flow(UsbFlow, telemetry?.OutputUSBW ?? 0, "GrowattGreenBrush");
     }
 
+    /// <summary>
+    /// The station's own face: a charge bar in the ring's colours, a status light (green on grid,
+    /// amber on battery, grey with no data) and outlets that light up while they deliver power.
+    /// </summary>
+    private void ShowStationFace(Telemetry? telemetry, bool onBattery)
+    {
+        int percent = Math.Clamp(telemetry?.BatteryPercent ?? 0, 0, 100);
+        LevelFilled.Width = new GridLength(percent, GridUnitType.Star);
+        LevelEmpty.Width = new GridLength(100 - percent, GridUnitType.Star);
+        LevelFill.Background = Resource(Level switch
+        {
+            BatteryLevel.Critical => "RedBrush",
+            BatteryLevel.Warning => "AmberBrush",
+            _ => "GrowattGreenBrush",
+        });
+
+        // The store keeps an empty Telemetry, not null, until the first battery frame arrives.
+        string light = telemetry?.BatteryPercent is null ? "DeviceIdleBrush" : onBattery ? "AmberBrush" : "GrowattGreenBrush";
+        StatusLight.Fill = Resource(light);
+        LightPorts(AcPorts, telemetry?.OutputACW ?? 0);
+        LightPorts(UsbPorts, telemetry?.OutputUSBW ?? 0);
+    }
+
+    private void LightPorts(Panel ports, int watts)
+    {
+        Brush brush = Resource(watts > 0 ? "GrowattGreenBrush" : "DeviceIdleBrush");
+        foreach (Control port in ports.Children.OfType<Control>())
+        {
+            port.Foreground = brush;
+        }
+    }
+
+    private Brush Resource(string key) => (Brush)FindResource(key);
+
     /// <summary>Draws one connector and animates its dashes at a speed set by the watts.</summary>
     private void Flow(Path path, int watts, string brushKey)
     {
-        double width = Math.Max(24, path.ActualWidth > 0 ? path.ActualWidth : ((ActualWidth - 320) / 2));
+        double width = Math.Max(24, path.ActualWidth > 0 ? path.ActualWidth : ((ActualWidth - 342) / 2));
         LineGeometry line = new(new Point(0, 0), new Point(width, 0));
         line.Freeze();
         path.Data = line;
-        path.Stroke = (Brush)FindResource(brushKey);
+        path.Stroke = Resource(brushKey);
         path.StrokeDashArray = [2, 3];
 
         path.BeginAnimation(Shape.StrokeDashOffsetProperty, null);

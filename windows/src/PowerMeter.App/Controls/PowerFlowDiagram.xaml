@@ -8,7 +8,7 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="12,6" />
-            <Setter Property="MinWidth" Value="104" />
+            <Setter Property="MinWidth" Value="96" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style x:Key="NodeName" TargetType="TextBlock">
@@ -19,6 +19,47 @@
             <Setter Property="FontSize" Value="17" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+        </Style>
+        <!-- The station is drawn as a device in its own fixed colours, so it reads the same in either theme. -->
+        <SolidColorBrush x:Key="DeviceIdleBrush" Color="#5C646B" />
+        <SolidColorBrush x:Key="DeviceTextBrush" Color="#EEF5E8" />
+        <Style x:Key="AcSocket" TargetType="ContentControl">
+            <Setter Property="Foreground" Value="{StaticResource DeviceIdleBrush}" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <Grid Width="16" Height="16">
+                            <Ellipse Stroke="{TemplateBinding Foreground}" StrokeThickness="1.4" />
+                            <Ellipse Width="3.4" Height="3.4" Margin="3,0,0,0" HorizontalAlignment="Left"
+                                     Fill="{TemplateBinding Foreground}" />
+                            <Ellipse Width="3.4" Height="3.4" Margin="0,0,3,0" HorizontalAlignment="Right"
+                                     Fill="{TemplateBinding Foreground}" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="UsbAPort" TargetType="ContentControl" BasedOn="{StaticResource AcSocket}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <Border Width="11" Height="5" CornerRadius="1" BorderThickness="1.3"
+                                BorderBrush="{TemplateBinding Foreground}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="UsbCPort" TargetType="ContentControl" BasedOn="{StaticResource AcSocket}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <Border Width="9" Height="4.5" CornerRadius="2.25" BorderThickness="1.3"
+                                BorderBrush="{TemplateBinding Foreground}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style x:Key="Connector" TargetType="Path">
             <Setter Property="StrokeThickness" Value="2.5" />
@@ -31,9 +72,9 @@
     <Grid Margin="4,4">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" MinWidth="40" />
+            <ColumnDefinition Width="*" MinWidth="28" />
             <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" MinWidth="40" />
+            <ColumnDefinition Width="*" MinWidth="28" />
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
@@ -64,18 +105,97 @@
         <Path x:Name="GridFlow" Grid.Row="0" Grid.Column="1" Style="{StaticResource Connector}" />
         <Path x:Name="SolarFlow" Grid.Row="1" Grid.Column="1" Style="{StaticResource Connector}" />
 
-        <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="2"
-                Background="{DynamicResource ControlFillColorSecondaryBrush}"
-                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
-                BorderThickness="1" CornerRadius="10" Padding="16,12" VerticalAlignment="Center">
-            <StackPanel>
-                <TextBlock Text="Battery" Style="{StaticResource NodeName}" HorizontalAlignment="Center" />
-                <TextBlock x:Name="BatteryValue" FontSize="22" FontWeight="SemiBold"
-                           HorizontalAlignment="Center" Typography.NumeralAlignment="Tabular" Text="—" />
-                <TextBlock x:Name="BatteryWatts" FontSize="11" Opacity="0.65"
-                           HorizontalAlignment="Center" Typography.NumeralAlignment="Tabular" />
-            </StackPanel>
-        </Border>
+        <!-- The station itself, drawn as a device: carry handle, shell, screen, outlets and feet. -->
+        <Grid Grid.Row="0" Grid.RowSpan="2" Grid.Column="2" Width="150" VerticalAlignment="Center"
+              AutomationProperties.Name="Power station">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Width="76" Height="15" Margin="0,0,0,-3" HorizontalAlignment="Center"
+                    CornerRadius="9,9,0,0" BorderThickness="5,5,5,0" BorderBrush="#4A5157" />
+
+            <!-- A separate backing carries the glow, so the text on the shell keeps ClearType. -->
+            <Border Grid.Row="1" CornerRadius="16" Background="#262B2F">
+                <Border.Effect>
+                    <DropShadowEffect Color="#7EC137" BlurRadius="26" ShadowDepth="0" Opacity="0.28" />
+                </Border.Effect>
+            </Border>
+
+            <Border Grid.Row="1" CornerRadius="16" BorderThickness="1.5" Padding="12,8,12,10">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#3B4146" Offset="0" />
+                        <GradientStop Color="#25292D" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.BorderBrush>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#6C747B" Offset="0" />
+                        <GradientStop Color="#2C3034" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.BorderBrush>
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Ellipse x:Name="StatusLight" Width="6" Height="6" VerticalAlignment="Center"
+                                 Fill="{StaticResource DeviceIdleBrush}" />
+                        <TextBlock Text="INFINITY 1000" FontSize="9.5" FontWeight="SemiBold" Opacity="0.6"
+                                   Foreground="{StaticResource DeviceTextBrush}" Margin="6,0,0,0"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Border Margin="0,6,0,0" Padding="10,4,10,7" CornerRadius="7" BorderThickness="1"
+                            BorderBrush="#1D2A1F">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#0A0E0B" Offset="0" />
+                                <GradientStop Color="#131C15" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <StackPanel>
+                            <TextBlock Text="BATTERY" FontSize="9" Opacity="0.5" HorizontalAlignment="Center"
+                                       Foreground="{StaticResource DeviceTextBrush}" />
+                            <TextBlock x:Name="BatteryValue" Text="—" FontSize="28" FontWeight="SemiBold"
+                                       Margin="0,-2,0,0" HorizontalAlignment="Center"
+                                       Typography.NumeralAlignment="Tabular"
+                                       Foreground="{StaticResource DeviceTextBrush}" />
+                            <Grid Height="5" Margin="0,3,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition x:Name="LevelFilled" Width="0*" />
+                                    <ColumnDefinition x:Name="LevelEmpty" Width="1*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.ColumnSpan="2" CornerRadius="2.5" Background="#24FFFFFF" />
+                                <Border x:Name="LevelFill" CornerRadius="2.5"
+                                        Background="{StaticResource GrowattGreenBrush}" />
+                            </Grid>
+                            <TextBlock x:Name="BatteryWatts" FontSize="11" Opacity="0.7"
+                                       HorizontalAlignment="Center" Typography.NumeralAlignment="Tabular"
+                                       Foreground="{StaticResource DeviceTextBrush}" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                        <StackPanel x:Name="AcPorts" Orientation="Horizontal">
+                            <ContentControl Style="{StaticResource AcSocket}" />
+                            <ContentControl Style="{StaticResource AcSocket}" Margin="5,0,0,0" />
+                        </StackPanel>
+                        <StackPanel x:Name="UsbPorts" Orientation="Horizontal" Margin="14,0,0,0"
+                                    VerticalAlignment="Center">
+                            <ContentControl Style="{StaticResource UsbAPort}" />
+                            <ContentControl Style="{StaticResource UsbAPort}" Margin="4,0,0,0" />
+                            <ContentControl Style="{StaticResource UsbCPort}" Margin="4,0,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Grid Grid.Row="2" Margin="22,0">
+                <Border Width="20" Height="4" HorizontalAlignment="Left" CornerRadius="0,0,2,2" Background="#3A4045" />
+                <Border Width="20" Height="4" HorizontalAlignment="Right" CornerRadius="0,0,2,2" Background="#3A4045" />
+            </Grid>
+        </Grid>
 
         <Path x:Name="AcFlow" Grid.Row="0" Grid.Column="3" Style="{StaticResource Connector}" />
         <Path x:Name="UsbFlow" Grid.Row="1" Grid.Column="3" Style="{StaticResource Connector}" />

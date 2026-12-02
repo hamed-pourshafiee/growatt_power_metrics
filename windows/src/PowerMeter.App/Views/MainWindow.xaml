@@ -78,7 +78,8 @@
 
                 <Border Grid.Column="1" Style="{StaticResource CardStyle}" Margin="24,0,0,0">
                     <controls:PowerFlowDiagram Telemetry="{Binding Telemetry}"
-                                               PowerSource="{Binding PowerSource}" />
+                                               PowerSource="{Binding PowerSource}"
+                                               Level="{Binding Level}" />
                 </Border>
             </Grid>
 
