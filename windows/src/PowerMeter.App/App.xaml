@@ -11,6 +11,7 @@
 
             <!-- Growatt green, measured from the logo; amber and red from the handoff palette. -->
             <Color x:Key="GrowattGreenColor">#7EC137</Color>
+            <Color x:Key="GrowattGreenLightColor">#B8E27A</Color>
             <Color x:Key="AmberColor">#FFC542</Color>
             <Color x:Key="RedColor">#E5484D</Color>
             <SolidColorBrush x:Key="GrowattGreenBrush" Color="{StaticResource GrowattGreenColor}" />

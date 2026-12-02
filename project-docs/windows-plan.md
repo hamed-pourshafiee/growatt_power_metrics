@@ -1,8 +1,9 @@
 # Plan: Power Meter for Windows (WPF)
 
-Status: **MILESTONE 3 IN PROGRESS** (2026-12-02). Core ported, 105 tests green, the WPF app runs
-the whole pipeline from a recording. The live BLE check is blocked only on the machine's Bluetooth
-radio being switched off (§11 table). The four handoff §12 questions are answered (§13). Follows `project-docs/windows-port-handoff.md`;
+Status: **MILESTONE 4 IN PROGRESS** (2026-12-02). Core ported, 107 tests green, the main window
+laid out per §8 and checked at default and minimum size from recordings. The Bluetooth radio is now
+on and the scanner works (≈200 adverts / 30 s), but the station isn't advertising — it is held by
+another central (macOS or Android app) or switched off — so the live check waits on the user (§11). The four handoff §12 questions are answered (§13). Follows `project-docs/windows-port-handoff.md`;
 that file and `project-docs/plan.md` §3/§5 stay the source of truth for the protocol and behaviour.
 Nothing has been built or installed yet.
 
@@ -163,7 +164,8 @@ As the handoff §7 prescribes, plus what the environment check showed:
 
 ## 8. UI
 
-Handoff §8 as written: `FluentWindow` with Mica, ~960×640 (min 780×580), dark by default following
+Handoff §8, with one measured change: `FluentWindow` with Mica, **960×760 (min 780×680)** — at 580 high the
+history chart had no room left at all, while 680 keeps a readable plot and still fits the 960-px-tall desktop; dark by default following
 the system theme, Growatt green `#7EC137` accent, amber `#FFC542` at ≤ 20%, red `#E5484D` at ≤ 10%,
 Segoe UI Variable with tabular figures.
 
@@ -254,7 +256,7 @@ Each milestone ends with a report, as the handoff asks.
 | 1 | Plan approved, questions answered | this file |
 | 2 | ✅ **Done.** Solution skeleton; `PowerMeter.Core` + all §9 tests | `dotnet test` **77 passed, 0 failed**; `dotnet build -c Release --no-incremental` **0 warnings, 0 errors**; every file ≤ 216 lines |
 | 3 | 🟡 **Replay path done, live check blocked.** `ITelemetrySource`, `ReplaySource`, `DispatcherSource`, `BleClient`, `AppSettings`, rolling file log, debug window | `dotnet test` **105 passed, 0 failed**; whole solution builds **0 warnings**; `--replay` drives the real UI correctly (AC in 443 W, out 94 + 22 USB = 116 W, Charging). **Live blocked: the Windows Bluetooth radio is off** — the app detects it and shows "Bluetooth is off", which is itself the §5.4 behaviour working |
-| 4 | Main window, full §8 design, driven by `--replay` then by the device | screenshots reviewed with the user, iterate |
+| 4 | 🟡 Main window, full §8 design, driven by `--replay` then by the device | **Replay look done**: connection pill moved into the title bar, chart legend into its card header (plot ≈4× taller), battery axis 0/50/100 %, healthy ring green-only (amber now strictly means ≤ 20 %), checked at 960×760 and 780×680. BLE scanner gained a `Stopped` handler (restarts instead of hanging on "Searching") and a 30 s "heard N adverts" log line. **Waiting on**: the station to be free for a live run, and the user's review of the look |
 | 5 | Tray icon + flyout + menu, toasts, settings, recorder, launch at login, single instance | handoff §10 items 4–8 |
 | 6 | Packaging with Velopack (§11.1); SmartScreen note in the release notes | an installer the user can run on a clean folder, and an update that lands over it |
 | 7 | Docs: Windows section in `README.md`, `windows/README.md`, release notes, GitHub release | — |

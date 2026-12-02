@@ -5,7 +5,7 @@
                  xmlns:controls="clr-namespace:PowerMeter.App.Controls"
                  xmlns:views="clr-namespace:PowerMeter.App.Views"
                  Title="Power Meter"
-                 Width="960" Height="700" MinWidth="780" MinHeight="580"
+                 Width="960" Height="760" MinWidth="780" MinHeight="680"
                  ExtendsContentIntoTitleBar="True"
                  WindowBackdropType="Mica"
                  WindowCornerPreference="Round"
@@ -35,34 +35,33 @@
                     <Border Width="1" Height="12" Margin="12,0" Opacity="0.25" VerticalAlignment="Center"
                             Background="{DynamicResource TextFillColorPrimaryBrush}" />
                     <TextBlock Text="{Binding DeviceName}" Opacity="0.65" VerticalAlignment="Center" />
+                    <!-- Connection pill -->
+                    <Border Margin="14,0,0,0" VerticalAlignment="Center"
+                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1" CornerRadius="11" Padding="9,3"
+                            AutomationProperties.Name="Connection status">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" VerticalAlignment="Center"
+                                     Fill="{Binding Connection, Converter={StaticResource ConnectionBrush}}" />
+                            <TextBlock Margin="7,0,0,0" FontSize="12" VerticalAlignment="Center"
+                                       Text="{Binding Connection, Converter={StaticResource ConnectionLabel}}" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </ui:TitleBar.Header>
         </ui:TitleBar>
 
-        <Grid Grid.Row="1" Margin="24,8,24,20">
+        <Grid Grid.Row="1" Margin="24,12,24,20">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- Connection pill -->
-            <Border Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Top"
-                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="12" Padding="10,4" Margin="0,0,0,8">
-                <StackPanel Orientation="Horizontal">
-                    <Ellipse Width="8" Height="8" VerticalAlignment="Center"
-                             Fill="{Binding Connection, Converter={StaticResource ConnectionBrush}}" />
-                    <TextBlock Margin="8,0,0,0" FontSize="12" VerticalAlignment="Center"
-                               Text="{Binding Connection, Converter={StaticResource ConnectionLabel}}" />
-                </StackPanel>
-            </Border>
-
             <!-- Hero: the gauge, and the flow of power through the station -->
-            <Grid Grid.Row="1" Margin="0,2,0,14">
+            <Grid Grid.Row="0" Margin="0,2,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
@@ -84,7 +83,7 @@
             </Grid>
 
             <!-- Readings -->
-            <Grid Grid.Row="2">
+            <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
@@ -168,16 +167,27 @@
             </Grid>
 
             <!-- History -->
-            <Border Grid.Row="3" Style="{StaticResource CardStyle}" Margin="0,12,0,0" MinHeight="160">
+            <Border Grid.Row="2" Style="{StaticResource CardStyle}" Margin="0,12,0,0" MinHeight="150">
                 <Grid>
                     <TextBlock Text="LAST 30 MINUTES" Style="{StaticResource CardTitleStyle}" VerticalAlignment="Top" />
-                    <controls:HistoryChart x:Name="HistoryHost" Margin="0,22,0,0"
+                    <!-- Legend in the title row, so the plot gets the card's full height -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                TextElement.FontSize="12" Opacity="0.75">
+                        <Rectangle Width="14" Height="2" Fill="{StaticResource GrowattGreenBrush}" VerticalAlignment="Center" />
+                        <TextBlock Text="Input" Margin="6,0,16,0" />
+                        <Rectangle Width="14" Height="2" Fill="#5AA9E6" VerticalAlignment="Center" />
+                        <TextBlock Text="Output" Margin="6,0,16,0" />
+                        <Line X1="0" X2="14" Y1="1" Y2="1" Stroke="#9AA0A6" StrokeThickness="1.5"
+                              StrokeDashArray="2.5 2" VerticalAlignment="Center" />
+                        <TextBlock Text="Battery %" Margin="6,0,0,0" />
+                    </StackPanel>
+                    <controls:HistoryChart x:Name="HistoryHost" Margin="0,24,0,0"
                                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
                 </Grid>
             </Border>
 
             <!-- Footer -->
-            <Grid Grid.Row="4" Margin="0,12,0,0">
+            <Grid Grid.Row="3" Margin="0,12,0,0">
                 <TextBlock x:Name="UpdatedText" VerticalAlignment="Center" Opacity="0.6" FontSize="12" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <ui:Button x:Name="ReleaseButton" Content="Release for Android App" Click="OnReleaseClick" />

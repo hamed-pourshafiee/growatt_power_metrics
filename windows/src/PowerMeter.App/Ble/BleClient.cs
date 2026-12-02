@@ -25,6 +25,7 @@ public sealed partial class BleClient : ITelemetrySource, IDisposable
     private static readonly Guid CharacteristicUuid = new("0000abf1-0000-1000-8000-00805f9b34fb");
     private static readonly TimeSpan FirstBackoff = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan MaxBackoff = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan ScanReportInterval = TimeSpan.FromSeconds(30);
 
     private readonly ILogger logger;
     private readonly AppSettings settings;
@@ -39,6 +40,8 @@ public sealed partial class BleClient : ITelemetrySource, IDisposable
     private TimeSpan backoff = FirstBackoff;
     private bool released;
     private bool disposed;
+    private int advertsHeard;
+    private DateTimeOffset lastScanReport;
 
     public BleClient(AppSettings settings, ILogger<BleClient> logger)
     {
@@ -168,6 +171,9 @@ public sealed partial class BleClient : ITelemetrySource, IDisposable
         // response, so scan actively and match by name rather than filtering by service.
         watcher = new BluetoothLEAdvertisementWatcher { ScanningMode = BluetoothLEScanningMode.Active };
         watcher.Received += OnAdvertisementReceived;
+        watcher.Stopped += OnWatcherStopped;
+        advertsHeard = 0;
+        lastScanReport = DateTimeOffset.Now;
         watcher.Start();
         logger.LogInformation("Scanning for a device named {Prefix}*", NamePrefix);
         SetConnection(ConnectionState.Scanning);
@@ -181,6 +187,7 @@ public sealed partial class BleClient : ITelemetrySource, IDisposable
         }
 
         watcher.Received -= OnAdvertisementReceived;
+        watcher.Stopped -= OnWatcherStopped;
         watcher.Stop();
         watcher = null;
     }
@@ -189,8 +196,14 @@ public sealed partial class BleClient : ITelemetrySource, IDisposable
         BluetoothLEAdvertisementWatcher sender, BluetoothLEAdvertisementReceivedEventArgs args)
     {
         string name = args.Advertisement.LocalName;
-        if (released || disposed || !name.StartsWith(NamePrefix, StringComparison.Ordinal))
+        if (released || disposed)
         {
+            return;
+        }
+
+        if (!name.StartsWith(NamePrefix, StringComparison.Ordinal))
+        {
+            ReportScanProgress();
             return;
         }
 
@@ -208,6 +221,46 @@ public sealed partial class BleClient : ITelemetrySource, IDisposable
         {
             await RetryLaterAsync().ConfigureAwait(false);
         }
+    }
+
+    /// <summary>
+    /// While searching, says every 30 s how many advertisements the radio has heard, so the log tells
+    /// "the station isn't advertising" (another central holds it, or it's out of range) apart from
+    /// "the scanner isn't working".
+    /// </summary>
+    private void ReportScanProgress()
+    {
+        int heard = Interlocked.Increment(ref advertsHeard);
+        DateTimeOffset now = DateTimeOffset.Now;
+        if (now - lastScanReport < ScanReportInterval)
+        {
+            return;
+        }
+
+        lastScanReport = now;
+        logger.LogInformation(
+            "Still searching: heard {Count} advertisements, none from a {Prefix}* device. If the Android "
+            + "or macOS app is connected, the station stops advertising until it is released.",
+            heard, NamePrefix);
+    }
+
+    /// <summary>
+    /// Windows can abort a scan on its own (radio turned off, adapter reset). Without this the app
+    /// would sit on "Searching" forever.
+    /// </summary>
+    private async void OnWatcherStopped(
+        BluetoothLEAdvertisementWatcher sender, BluetoothLEAdvertisementWatcherStoppedEventArgs args)
+    {
+        if (!ReferenceEquals(sender, watcher) || released || disposed)
+        {
+            return;
+        }
+
+        logger.LogWarning("The Bluetooth scan stopped unexpectedly: {Error}", args.Error);
+        sender.Received -= OnAdvertisementReceived;
+        sender.Stopped -= OnWatcherStopped;
+        watcher = null;
+        await RetryLaterAsync().ConfigureAwait(false);
     }
 
     private async Task RetryLaterAsync()

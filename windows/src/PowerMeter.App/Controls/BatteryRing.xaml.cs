@@ -7,7 +7,7 @@ using PowerMeter.Core;
 namespace PowerMeter.App.Controls;
 
 /// <summary>
-/// The battery gauge: a 250° arc opening at the bottom, green → amber, with the percentage in the
+/// The battery gauge: a 250° arc opening at the bottom, green while healthy, with the percentage in the
 /// middle. It echoes the app icon, and the arc eases to new values so a reading that ticks every
 /// second doesn't jump.
 /// </summary>
@@ -103,7 +103,10 @@ public partial class BatteryRing : UserControl
         Glow.Stroke = stroke;
     }
 
-    /// <summary>Green sweeping to amber while healthy; solid amber at ≤ 20 % and red at ≤ 10 %.</summary>
+    /// <summary>
+    /// A deep-to-light green sweep while healthy; solid amber at ≤ 20 % and red at ≤ 10 %. Amber is
+    /// kept out of the healthy gradient so the colour alone always means "running low".
+    /// </summary>
     private Brush Stroke()
     {
         if (Level == BatteryLevel.Critical)
@@ -122,7 +125,7 @@ public partial class BatteryRing : UserControl
             EndPoint = new Point(1, 0),
         };
         gradient.GradientStops.Add(new GradientStop((Color)FindResource("GrowattGreenColor"), 0));
-        gradient.GradientStops.Add(new GradientStop((Color)FindResource("AmberColor"), 1));
+        gradient.GradientStops.Add(new GradientStop((Color)FindResource("GrowattGreenLightColor"), 1));
         gradient.Freeze();
         return gradient;
     }

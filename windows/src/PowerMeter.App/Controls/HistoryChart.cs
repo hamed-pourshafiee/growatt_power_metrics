@@ -113,7 +113,8 @@ public sealed class HistoryChart : ContentControl
             {
                 MinLimit = 0,
                 MaxLimit = 100,
-                MinStep = 25,
+                // Three labels are enough on a short card; at 25 % they collide.
+                MinStep = 50,
                 Position = AxisPosition.End,
                 LabelsPaint = new SolidColorPaint(Grey.WithAlpha(150)),
                 TextSize = 11,
@@ -121,9 +122,8 @@ public sealed class HistoryChart : ContentControl
                 Labeler = percent => $"{percent:0}%",
             },
         ],
-        LegendPosition = LegendPosition.Top,
-        LegendTextPaint = new SolidColorPaint(Grey.WithAlpha(220)),
-        LegendTextSize = 11,
+        // The legend lives in the card's title row (MainWindow.xaml), not inside the plot.
+        LegendPosition = LegendPosition.Hidden,
         TooltipPosition = TooltipPosition.Top,
         Background = System.Windows.Media.Brushes.Transparent,
         HorizontalAlignment = HorizontalAlignment.Stretch,
