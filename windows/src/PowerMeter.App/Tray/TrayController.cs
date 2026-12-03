@@ -13,7 +13,7 @@ using PowerMeter.Core;
 namespace PowerMeter.App.Tray;
 
 /// <summary>
-/// The notification-area icon: a live battery glyph, the "95% · 94 W · On Battery" tooltip, the
+/// The notification-area icon: a live battery ring, the "95% · 94 W · On Battery" tooltip, the
 /// summary flyout on left-click, the main window on double-click and the menu on right-click. It
 /// outlives the window, which is what lets the app keep watching for an outage in the background.
 /// </summary>

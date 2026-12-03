@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
@@ -12,8 +13,8 @@ public readonly record struct TrayGlyph(
     int? Percent, BatteryLevel Level, bool Charging, bool Live, bool LightTaskbar, int Size);
 
 /// <summary>
-/// Draws the tray icon: a battery filled to the level in green, amber or red, a bolt while
-/// charging, and a slash while there is no live reading. It is drawn at the exact notification-area
+/// Draws the tray icon: a ring like the main window's gauge, filled clockwise to the level in green,
+/// amber or red, a bolt in its middle while charging, and a slash while there is no live reading. It is drawn at the exact notification-area
 /// size (16 px at 100 %, 20 at 125 %, 24 at 150 %, 32 at 200 %) on whole pixels, so it stays crisp
 /// instead of being scaled from one bitmap.
 /// </summary>
@@ -39,7 +40,7 @@ public static class TrayIconRenderer
         using (DrawingContext context = visual.RenderOpen())
         {
             Palette palette = new(glyph.LightTaskbar);
-            DrawBattery(context, glyph, palette);
+            DrawRing(context, glyph, palette);
             if (glyph.Live && glyph.Charging)
             {
                 DrawBolt(context, glyph.Size, palette);
@@ -55,59 +56,68 @@ public static class TrayIconRenderer
         return ToIcon(new FormatConvertedBitmap(target, PixelFormats.Bgra32, null, 0));
     }
 
-    private static void DrawBattery(DrawingContext context, TrayGlyph glyph, Palette palette)
+    /// <summary>A faint full track, and over it an arc from twelve o'clock to the level.</summary>
+    private static void DrawRing(DrawingContext context, TrayGlyph glyph, Palette palette)
     {
         int s = glyph.Size;
-        double u = s / 16.0;
-        int stroke = Math.Max(1, Whole(u));
-        int top = Whole(3.5 * u);
-        int nub = Math.Max(1, Whole(1.5 * u));
-        int nubHalf = Math.Max(1, Whole(2 * u));
-        int right = s - nub;
+        double thickness = Math.Max(2, Whole(3 * s / 16.0));
+        double radius = (s - thickness) / 2.0;
+        Point centre = new(s / 2.0, s / 2.0);
 
-        // A dimmed outline when there is nothing live to show, so the slash carries the message.
-        context.PushOpacity(glyph.Live ? 1.0 : 0.6);
-        Rect body = new(stroke / 2.0, top + (stroke / 2.0), right - stroke, s - (2 * top) - stroke);
-        context.DrawRoundedRectangle(null, new Pen(palette.Ink, stroke), body, 1.5 * u, 1.5 * u);
-        context.DrawRectangle(palette.Ink, null, new Rect(right, (s / 2) - nubHalf, nub, 2 * nubHalf));
+        // Dimmer while live, so the coloured arc stands out; brighter beside the slash otherwise.
+        context.PushOpacity(glyph.Live ? 0.3 : 0.6);
+        context.DrawEllipse(null, new Pen(palette.Ink, thickness), centre, radius, radius);
         context.Pop();
 
-        if (!glyph.Live)
+        double fraction = Math.Clamp(glyph.Percent ?? 0, 0, 100) / 100.0;
+        if (!glyph.Live || fraction <= 0)
         {
             return;
         }
 
-        int inset = stroke + 1;
-        double inner = right - (2 * inset);
-        double filled = Math.Round(inner * Math.Clamp(glyph.Percent ?? 0, 0, 100) / 100.0);
-        if (filled < 1 && glyph.Percent > 0)
+        // Round caps, as on the window's gauge; they also keep 1 % visible as a dot.
+        Pen band = new(palette.Band(glyph.Level), thickness)
         {
-            filled = 1;
+            StartLineCap = PenLineCap.Round,
+            EndLineCap = PenLineCap.Round,
+        };
+        if (fraction >= 1)
+        {
+            context.DrawEllipse(null, band, centre, radius, radius);
+            return;
         }
 
-        Rect fill = new(inset, top + inset, filled, s - (2 * top) - (2 * inset));
-        context.DrawRectangle(palette.Band(glyph.Level), null, fill);
+        double angle = fraction * 2 * Math.PI;
+        Point end = new(centre.X + (radius * Math.Sin(angle)), centre.Y - (radius * Math.Cos(angle)));
+        StreamGeometry arc = new();
+        using (StreamGeometryContext path = arc.Open())
+        {
+            path.BeginFigure(new Point(centre.X, centre.Y - radius), isFilled: false, isClosed: false);
+            path.ArcTo(end, new Size(radius, radius), 0, fraction > 0.5, SweepDirection.Clockwise, isStroked: true, isSmoothJoin: false);
+        }
+
+        arc.Freeze();
+        context.DrawGeometry(null, band, arc);
     }
 
-    /// <summary>A bolt taller than the battery, ringed in the taskbar colour so it reads on the fill.</summary>
+    /// <summary>A bolt that fits inside the ring's hole at every size, so it never cuts the arc.</summary>
     private static void DrawBolt(DrawingContext context, int size, Palette palette)
     {
         double u = size / 16.0;
+        double c = size / 2.0;
+        Point At(double x, double y) => new(c + (x * u), c + (y * u));
+
         StreamGeometry bolt = new();
         using (StreamGeometryContext path = bolt.Open())
         {
-            path.BeginFigure(new Point(8.25 * u, 1.5 * u), isFilled: true, isClosed: true);
+            path.BeginFigure(At(0.8, -4), isFilled: true, isClosed: true);
             path.PolyLineTo(
-                [
-                    new Point(2.75 * u, 9 * u), new Point(6.75 * u, 9 * u), new Point(5.75 * u, 14.5 * u),
-                    new Point(11.25 * u, 7 * u), new Point(7.25 * u, 7 * u),
-                ],
-                isStroked: true,
-                isSmoothJoin: true);
+                [At(-2.65, 0.6), At(-0.15, 0.6), At(-0.8, 4), At(2.65, -0.6), At(0.15, -0.6)],
+                isStroked: false,
+                isSmoothJoin: false);
         }
 
         bolt.Freeze();
-        context.DrawGeometry(null, new Pen(palette.Halo, Math.Max(2, 2 * u)) { LineJoin = PenLineJoin.Round }, bolt);
         context.DrawGeometry(palette.Ink, null, bolt);
     }
 
@@ -123,6 +133,11 @@ public static class TrayIconRenderer
         context.DrawLine(ink, from, to);
     }
 
+    /// <summary>
+    /// Builds the icon from a 32-bit DIB with CreateIconIndirect. Not Bitmap.GetHicon: GDI+
+    /// premultiplies the colours on the way, while Windows reads an icon's colours as straight, so
+    /// every half-transparent pixel (the dimmed track, anti-aliased edges) drew too dark on a dark taskbar.
+    /// </summary>
     private static System.Drawing.Icon ToIcon(BitmapSource source)
     {
         int width = source.PixelWidth;
@@ -130,30 +145,41 @@ public static class TrayIconRenderer
         byte[] pixels = new byte[width * height * 4];
         source.CopyPixels(pixels, width * 4, 0);
 
-        using System.Drawing.Bitmap bitmap = new(width, height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
-        System.Drawing.Imaging.BitmapData data = bitmap.LockBits(
-            new System.Drawing.Rectangle(0, 0, width, height),
-            System.Drawing.Imaging.ImageLockMode.WriteOnly,
-            System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        // Negative height: top-down rows, as CopyPixels writes them.
+        BitmapHeader header = new() { Size = 40, Width = width, Height = -height, Planes = 1, BitCount = 32 };
+        IntPtr colour = CreateDIBSection(IntPtr.Zero, ref header, 0, out IntPtr bits, IntPtr.Zero, 0);
+        IntPtr mask = CreateBitmap(width, height, 1, 1, IntPtr.Zero);
         try
         {
-            Marshal.Copy(pixels, 0, data.Scan0, pixels.Length);
-        }
-        finally
-        {
-            bitmap.UnlockBits(data);
-        }
+            if (colour == IntPtr.Zero || mask == IntPtr.Zero)
+            {
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not create the tray icon's bitmaps");
+            }
 
-        // GetHicon's handle belongs to nobody; Clone() copies it into an Icon that owns its copy.
-        IntPtr handle = bitmap.GetHicon();
-        try
-        {
-            using System.Drawing.Icon borrowed = System.Drawing.Icon.FromHandle(handle);
-            return (System.Drawing.Icon)borrowed.Clone();
+            Marshal.Copy(pixels, 0, bits, pixels.Length);
+            IconParts parts = new() { IsIcon = true, Mask = mask, Colour = colour };
+            IntPtr handle = CreateIconIndirect(ref parts);
+            if (handle == IntPtr.Zero)
+            {
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not create the tray icon");
+            }
+
+            // The handle belongs to nobody; Clone() copies it into an Icon that owns its copy.
+            try
+            {
+                using System.Drawing.Icon borrowed = System.Drawing.Icon.FromHandle(handle);
+                return (System.Drawing.Icon)borrowed.Clone();
+            }
+            finally
+            {
+                DestroyIcon(handle);
+            }
         }
         finally
         {
-            DestroyIcon(handle);
+            // CreateIconIndirect copies both bitmaps, so they are ours to free either way.
+            DeleteObject(colour);
+            DeleteObject(mask);
         }
     }
 
@@ -173,6 +199,49 @@ public static class TrayIconRenderer
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool DestroyIcon(IntPtr handle);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr CreateIconIndirect(ref IconParts parts);
+
+    [DllImport("gdi32.dll", SetLastError = true)]
+    private static extern IntPtr CreateDIBSection(
+        IntPtr dc, ref BitmapHeader header, uint usage, out IntPtr bits, IntPtr section, uint offset);
+
+    [DllImport("gdi32.dll", SetLastError = true)]
+    private static extern IntPtr CreateBitmap(int width, int height, uint planes, uint bitCount, IntPtr bits);
+
+    [DllImport("gdi32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool DeleteObject(IntPtr handle);
+
+    /// <summary>ICONINFO.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    private struct IconParts
+    {
+        [MarshalAs(UnmanagedType.Bool)]
+        public bool IsIcon;
+        public int HotspotX;
+        public int HotspotY;
+        public IntPtr Mask;
+        public IntPtr Colour;
+    }
+
+    /// <summary>BITMAPINFOHEADER; with 32 bits per pixel no colour table follows.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    private struct BitmapHeader
+    {
+        public int Size;
+        public int Width;
+        public int Height;
+        public short Planes;
+        public short BitCount;
+        public int Compression;
+        public int ImageSize;
+        public int XPelsPerMeter;
+        public int YPelsPerMeter;
+        public int ColoursUsed;
+        public int ColoursImportant;
+    }
 
     private sealed class Palette(bool lightTaskbar)
     {
