@@ -10,6 +10,8 @@
     <!-- The file description is the name Task Manager and Settings → Apps → Startup show. -->
     <AssemblyTitle>Power Meter</AssemblyTitle>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Explorer, the taskbar, Start and the installer's shortcuts; built by windows/scripts/make-ico.ps1. -->
+    <ApplicationIcon>Assets\PowerMeter.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,13 +19,21 @@
     <PackageReference Include="H.NotifyIcon.Wpf" Version="2.4.1" />
     <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.2.0" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.15" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
   </ItemGroup>
 
   <ItemGroup>
     <Resource Include="Assets\icon.png" />
+    <Resource Include="Assets\PowerMeter.ico" />
     <!-- Also as a file beside the exe: the toast registration's IconUri needs a path. -->
     <Content Include="Assets\icon.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Program.Main is the entry point, so Velopack's hooks run before WPF starts. -->
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
   </ItemGroup>
 
   <ItemGroup>

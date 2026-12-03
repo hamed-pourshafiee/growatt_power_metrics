@@ -18,6 +18,9 @@
             <SolidColorBrush x:Key="GrowattGreenBrush" Color="{StaticResource GrowattGreenColor}" />
             <SolidColorBrush x:Key="AmberBrush" Color="{StaticResource AmberColor}" />
             <SolidColorBrush x:Key="RedBrush" Color="{StaticResource RedColor}" />
+            <!-- Status text: ThemeService swaps these for darker shades on the light theme. -->
+            <SolidColorBrush x:Key="AmberTextBrush" Color="{StaticResource AmberColor}" />
+            <SolidColorBrush x:Key="RedTextBrush" Color="{StaticResource RedColor}" />
 
             <!-- Shared by the main window and the tray flyout, so both format readings identically. -->
             <views:ReadingConverter x:Key="Reading" />

@@ -8,3 +8,7 @@ dist/
 CLAUDE.local.md
 __pycache__/
 *.pyc
+
+# Claude Code: personal settings and the git worktrees it creates
+.claude/settings.local.json
+.claude/worktrees/

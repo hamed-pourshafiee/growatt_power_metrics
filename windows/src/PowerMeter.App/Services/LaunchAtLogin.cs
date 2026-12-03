@@ -123,24 +123,24 @@ public sealed class LaunchAtLogin
     }
 
     /// <summary>
-    /// Velopack runs the app from &lt;root&gt;\current\ and keeps a stub at &lt;root&gt;\PowerMeter.exe
-    /// that survives updates; autostart must point at the stub, or the first update breaks it.
+    /// Velopack runs the app from &lt;root&gt;\current\ and keeps a launcher stub in &lt;root&gt;, named after
+    /// the pack title ("Power Meter.exe"), beside its Update.exe. The shortcuts use the stub, and so
+    /// does autostart: it is what every update leaves in place.
     /// </summary>
     private static string TargetPath()
     {
         string exe = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "PowerMeter.exe");
         string? folder = Path.GetDirectoryName(exe);
-        if (folder is not null && Path.GetFileName(folder).Equals("current", StringComparison.OrdinalIgnoreCase)
-            && Path.GetDirectoryName(folder) is { } root)
+        if (folder is null || !Path.GetFileName(folder).Equals("current", StringComparison.OrdinalIgnoreCase)
+            || Path.GetDirectoryName(folder) is not { } root || !File.Exists(Path.Combine(root, "Update.exe")))
         {
-            string stub = Path.Combine(root, Path.GetFileName(exe));
-            if (File.Exists(stub))
-            {
-                return stub;
-            }
+            return exe;
         }
 
-        return exe;
+        string[] stubs = Directory.GetFiles(root, "*.exe")
+            .Where(path => !Path.GetFileName(path).Equals("Update.exe", StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+        return stubs.Length == 1 ? stubs[0] : exe;
     }
 
     /// <summary>The exe in a Run command: the quoted first part, or everything up to the first space.</summary>

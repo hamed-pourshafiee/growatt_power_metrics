@@ -2,13 +2,16 @@
 
 # Power Meter
 
-A macOS menu-bar app that shows the live readings of a **Growatt INFINITY 1000** portable power
-station over Bluetooth, so you don't have to open the Android app to check on it.
+An app for **macOS** (menu bar) and **Windows** (system tray) that shows the live readings of a
+**Growatt INFINITY 1000** portable power station over Bluetooth, so you don't have to open the
+Android app to check on it.
 
 > Unofficial: not affiliated with or endorsed by Growatt. The app only reads from the station and
 > never sends it commands.
 
-<p align="center"><img src="docs/screenshot.png" width="321" alt="The Power Meter panel: battery at 100% on grid, 105 W AC input, 96 W AC output, battery voltage, current, power and temperature"></p>
+<p align="center"><img src="docs/screenshot.png" width="321" alt="The Power Meter panel on macOS: battery at 100% on grid, 105 W AC input, 96 W AC output, battery voltage, current, power and temperature"></p>
+
+<p align="center"><img src="docs/windows-screenshot.png" width="720" alt="Power Meter on Windows: a battery gauge at 100% on grid, a power-flow diagram from grid and solar through the station to AC and USB out, input, output and battery cards, and a chart of the last 30 minutes"></p>
 
 ## Features
 
@@ -21,12 +24,21 @@ station over Bluetooth, so you don't have to open the Android app to check on it
 - **Shares the station:** the station accepts one Bluetooth connection at a time, so **Release for
   Android App** hands it over to the Android app; **Reconnect** takes it back.
 
+On **Windows**, Power Meter lives in the system tray: a live battery icon (green, amber or red, with
+a bolt while charging), a tooltip such as `95% · 94 W · On Battery`, and a summary panel on click.
+It also has a full window with an animated power-flow diagram and a chart of the last 30 minutes,
+follows the Windows light or dark theme, and updates itself from this repository's releases.
+
 ## Install
+
+Both apps are on the [Releases](https://github.com/hamed-pourshafiee/growatt_power_metrics/releases)
+page: the Mac releases are tagged `v<version>`, the Windows ones `windows-v<version>`.
+
+### Mac
 
 You need a Mac with Apple Silicon running macOS 14 or later.
 
-1. Download `PowerMeter-<version>.dmg` from
-   [Releases](https://github.com/hamed-pourshafiee/growatt_power_metrics/releases/latest).
+1. Download `PowerMeter-<version>.dmg` from the latest `v<version>` release.
 2. Open it and drag **Power Meter** to **Applications**.
 3. The app isn't notarized by Apple, so macOS blocks the first launch. Open
    **System Settings → Privacy & Security** and click **Open Anyway**. Alternatively, run
@@ -34,7 +46,28 @@ You need a Mac with Apple Silicon running macOS 14 or later.
 4. Allow Bluetooth and notifications when asked. Readings appear in the menu bar within a few
    seconds.
 
+### Windows
+
+You need Windows 10 (version 2004 or later) or Windows 11 with Bluetooth. Nothing else: the app
+brings its own .NET runtime, and installs for your account only, without administrator rights.
+
+1. Download `GrowattPowerMeter-win-Setup.exe` from the latest `windows-v<version>` release and run it.
+2. The installer isn't signed, so Windows SmartScreen may say it "prevented an unrecognized app
+   from starting". Click **More info**, then **Run anyway**.
+3. Power Meter opens and finds the station by itself. It installs to
+   `%LOCALAPPDATA%\GrowattPowerMeter`, with shortcuts on the desktop and in the Start menu.
+
+Updates download in the background. The app's **Settings → Updates** shows when one is ready, and
+a downloaded update also installs itself the next time the app starts. To remove the app, open
+Windows **Settings → Apps → Installed apps**, then **Power Meter → Uninstall**. Your settings and
+recordings are kept.
+
 ## Using it
+
+On Windows the same controls are in the window and in the tray icon's panel and right-click menu.
+Closing the window keeps Power Meter running in the tray so it can still warn you of an outage;
+**Quit** in the tray menu ends it. Windows adds **Start Minimised**, **Theme** (System, Dark or
+Light) and **Updates** to Settings.
 
 - Click the menu-bar item to open the panel. "Updated 1 s ago" at the bottom shows the readings are
   live.
@@ -45,7 +78,8 @@ You need a Mac with Apple Silicon running macOS 14 or later.
     blocked, use **Open Notification Settings**.
   - **Launch at Login.**
 - **Record Raw Frames** saves the station's raw Bluetooth data to
-  `~/Library/Logs/PowerMeter/`. It's only needed for decoding more fields (see Contributing).
+  `~/Library/Logs/PowerMeter/` on a Mac, or `%LOCALAPPDATA%\PowerMeter\Logs` on Windows. It's only
+  needed for decoding more fields (see Contributing).
 
 ## How it works
 
@@ -76,7 +110,11 @@ load spike doesn't trigger an alert.
 
 ## Build from source
 
-The app is a Swift package. It builds with the Xcode Command Line Tools alone
+The Windows app is a .NET 10 / WPF solution in [`windows/`](windows/); see
+[windows/README.md](windows/README.md) for how to build, test, run and release it. The rest of this
+section is about the Mac app.
+
+The Mac app is a Swift package. It builds with the Xcode Command Line Tools alone
 (`xcode-select --install`), without Xcode.
 
 ```sh
@@ -97,6 +135,8 @@ sometimes can't find the Swift Testing macro plugin, and the script points the c
   including replays of data recorded from a real station.
 - `Sources/PowerMeter`: the app: Bluetooth client, notifications, recorder and the SwiftUI
   menu-bar panel.
+- `windows/`: the Windows app, a port of the above to C#: `PowerMeter.Core` (the same logic and
+  tests) and `PowerMeter.App` (WPF window, tray, toasts, Bluetooth, installer).
 - `scripts/protocol`: Python tools used to work out the protocol (`pip install bleak`):
   `ble_scan.py` lists nearby devices, `ble_record.py` records frames, and `analyze.py` shows
   which bytes change over a recording.
@@ -107,7 +147,7 @@ sometimes can't find the Swift Testing macro plugin, and the script points the c
 - **Solar input:** with no solar panel connected it reads 0 W. Which of the two input values
   includes solar is unconfirmed, so a connected panel may show under AC.
 - **One connection:** while Power Meter is connected, the Android app can't connect, and vice versa.
-- **No monitoring while the Mac sleeps:** alerts arrive only while the Mac is awake.
+- **No monitoring while the computer sleeps:** alerts arrive only while the Mac or PC is awake.
 - **Battery capacity:** the 1000 Wh default comes from the model name and hasn't been measured.
   Adjust it in Settings if the time-left estimate looks off.
 
@@ -118,7 +158,8 @@ If your station shows a reading the app doesn't decode, or a value that looks wr
 1. Click **Record Raw Frames**.
 2. Change one thing, for example plug in a load or connect a solar panel, and note the time.
 3. Click **Stop Recording**.
-4. Open an issue with the file from `~/Library/Logs/PowerMeter/` and what you changed.
+4. Open an issue with the file from `~/Library/Logs/PowerMeter/` (Mac) or
+   `%LOCALAPPDATA%\PowerMeter\Logs` (Windows) and what you changed.
 
 The recording holds only the station's readings.
 

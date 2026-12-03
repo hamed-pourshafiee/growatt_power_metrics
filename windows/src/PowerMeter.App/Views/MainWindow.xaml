@@ -10,7 +10,7 @@
                  WindowBackdropType="Mica"
                  WindowCornerPreference="Round"
                  WindowStartupLocation="CenterScreen"
-                 Icon="pack://application:,,,/Assets/icon.png"
+                 Icon="pack://application:,,,/Assets/PowerMeter.ico"
                  FontFamily="Segoe UI Variable Text, Segoe UI">
 
     <Grid>

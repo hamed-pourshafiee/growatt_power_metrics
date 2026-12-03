@@ -89,7 +89,7 @@
                     <TextBlock Text="Grid" Style="{StaticResource NodeName}" />
                     <Border x:Name="OutageChip" CornerRadius="4" Padding="4,0" Margin="6,0,0,0"
                             Visibility="Collapsed" Background="#33E5484D">
-                        <TextBlock Text="OUTAGE" FontSize="9" FontWeight="SemiBold" Foreground="#E5484D" />
+                        <TextBlock Text="OUTAGE" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource RedTextBrush}" />
                     </Border>
                 </StackPanel>
                 <TextBlock x:Name="GridValue" Style="{StaticResource NodeValue}" Text="—" />

@@ -12,19 +12,26 @@ public partial class SettingsDialog : FluentWindow
     private readonly AppSettings settings;
     private readonly Notifier? notifier;
     private readonly LaunchAtLogin? launch;
+    private readonly ThemeService? theme;
+    private readonly Updater? updater;
 
-    public SettingsDialog(AppSettings settings, Notifier? notifier, LaunchAtLogin? launch)
+    public SettingsDialog(AppSettings settings, SettingsServices services)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(services);
         InitializeComponent();
         this.settings = settings;
-        this.notifier = notifier;
-        this.launch = launch;
+        notifier = services.Notifier;
+        launch = services.Launch;
+        theme = services.Theme;
+        updater = services.Updater;
 
         CapacityBox.Text = settings.CapacityWh.ToString("G", CultureInfo.InvariantCulture);
         OutageToggle.IsChecked = settings.NotifyOutage;
         LowBatteryToggle.IsChecked = settings.NotifyLowBattery;
         MinimisedToggle.IsChecked = settings.StartMinimised;
+        ThemeBox.SelectedIndex = settings.Theme switch { AppTheme.Dark => 1, AppTheme.Light => 2, _ => 0 };
+        ThemeBox.IsEnabled = theme is not null;
 
         // Coming back from Windows Settings should show what Windows allows now.
         Activated += (_, _) =>
@@ -34,6 +41,14 @@ public partial class SettingsDialog : FluentWindow
         };
         RefreshNotificationStatus();
         RefreshLaunch();
+
+        if (updater is not null)
+        {
+            updater.Changed += OnUpdaterChanged;
+            Closed += (_, _) => updater.Changed -= OnUpdaterChanged;
+        }
+
+        RefreshUpdates();
     }
 
     /// <summary>Switches apply at once, as on macOS; only the capacity waits for Save, since it is validated.</summary>
@@ -43,6 +58,47 @@ public partial class SettingsDialog : FluentWindow
         settings.NotifyLowBattery = LowBatteryToggle.IsChecked ?? true;
         settings.StartMinimised = MinimisedToggle.IsChecked ?? false;
         settings.Save();
+    }
+
+    /// <summary>Applies at once, to every window, so the choice can be judged before closing.</summary>
+    private void OnThemeChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (theme is null || ThemeBox.SelectedItem is not System.Windows.Controls.ComboBoxItem { Tag: string tag }
+            || !Enum.TryParse(tag, out AppTheme chosen) || chosen == settings.Theme)
+        {
+            return;
+        }
+
+        settings.Theme = chosen;
+        settings.Save();
+        theme.Apply(chosen);
+    }
+
+    private void OnUpdateClick(object sender, RoutedEventArgs e)
+    {
+        if (updater is null)
+        {
+            return;
+        }
+
+        if (updater.IsReady)
+        {
+            updater.RestartToUpdate();
+            return;
+        }
+
+        _ = updater.CheckAsync();
+    }
+
+    private void OnUpdaterChanged(object? sender, EventArgs e) => RefreshUpdates();
+
+    private void RefreshUpdates()
+    {
+        VersionText.Text = $"Power Meter {updater?.Version ?? "(version unknown)"}";
+        UpdateStatus.Text = updater?.Status ?? "Updates are not available.";
+        UpdateButton.Visibility = updater is { IsInstalled: true } ? Visibility.Visible : Visibility.Collapsed;
+        UpdateButton.IsEnabled = updater is { IsBusy: false };
+        UpdateButton.Content = updater is { IsReady: true } ? "Restart to Update" : "Check Now";
     }
 
     private void OnLaunchClick(object sender, RoutedEventArgs e) =>
@@ -71,7 +127,7 @@ public partial class SettingsDialog : FluentWindow
             ?? (registered ? LaunchAtLogin.Caveat() : null);
         LaunchNote.Text = note ?? string.Empty;
         LaunchNote.Visibility = note is null ? Visibility.Collapsed : Visibility.Visible;
-        LaunchNote.Foreground = (System.Windows.Media.Brush)FindResource(problem is null ? "AmberBrush" : "RedBrush");
+        LaunchNote.SetResourceReference(ForegroundProperty, problem is null ? "AmberTextBrush" : "RedTextBrush");
         StartupLinkLine.Visibility = offInWindows ? Visibility.Visible : Visibility.Collapsed;
     }
 

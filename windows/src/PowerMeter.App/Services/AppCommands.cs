@@ -12,22 +12,20 @@ namespace PowerMeter.App.Services;
 public sealed class AppCommands
 {
     private readonly AppSettings settings;
-    private readonly Notifier? notifier;
-    private readonly LaunchAtLogin? launch;
+    private readonly SettingsServices services;
     private MainWindow? window;
     private bool quitting;
 
-    public AppCommands(
-        TelemetryStore store, FrameRecorder recorder, AppSettings settings, Notifier? notifier, LaunchAtLogin? launch)
+    public AppCommands(TelemetryStore store, FrameRecorder recorder, AppSettings settings, SettingsServices services)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(recorder);
         ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(services);
         Store = store;
         Recorder = recorder;
         this.settings = settings;
-        this.notifier = notifier;
-        this.launch = launch;
+        this.services = services;
     }
 
     /// <summary>Raised after the recording or release state changes, whichever surface changed it.</summary>
@@ -79,7 +77,7 @@ public sealed class AppCommands
     /// <summary>Owned by the main window when it is showing, centred on screen when opened from the tray.</summary>
     public void OpenSettings()
     {
-        SettingsDialog dialog = new(settings, notifier, launch);
+        SettingsDialog dialog = new(settings, services);
         if (window is { IsVisible: true })
         {
             dialog.Owner = window;

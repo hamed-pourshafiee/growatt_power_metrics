@@ -1,14 +1,12 @@
 # Plan: Power Meter for Windows (WPF)
 
-Status: **MILESTONE 5 IN PROGRESS** (2026-12-02). Core ported, 108 tests green. **Live against the
-station works**: found, connected and streaming in ~9 s (§11). The power-flow centre is now drawn as the
-station itself. The tray is in: live battery icon, tooltip, summary flyout, menu, close-to-tray, Quit,
-`--minimized`, single instance. Toasts are in (outage, restored, 20 %, 10 %, test), with status and
-**Send Test Alert** in Settings. Launch at Login works (Run key, `--minimized`). Still to do in
-milestone 5: theme choice, `.ico`.
-The four handoff §12 questions are answered (§13). Follows `project-docs/windows-port-handoff.md`;
-that file and `project-docs/plan.md` §3/§5 stay the source of truth for the protocol and behaviour.
-Nothing has been built or installed yet.
+Status: **ALL MILESTONES DONE** (2026-12-03) except publishing the GitHub release, which needs the
+user (no `gh` on this machine). The app works end to end live against the station: window, tray,
+toasts, launch at login, theme choice, `.ico`; the Velopack installer, update and uninstall are
+verified on this machine. 114 tests green, 0 warnings. `windows/README.md` covers building and
+releasing; the user-facing notes are `project-docs/release-notes/windows-v1.0.0.md`.
+Follows `project-docs/windows-port-handoff.md`; that file and `project-docs/plan.md` §3/§5 stay the
+source of truth for the protocol and behaviour.
 
 ## 1. Goal and definition of done
 
@@ -267,10 +265,10 @@ Each milestone ends with a report, as the handoff asks.
 | 1 | Plan approved, questions answered | this file |
 | 2 | ✅ **Done.** Solution skeleton; `PowerMeter.Core` + all §9 tests | `dotnet test` **77 passed, 0 failed**; `dotnet build -c Release --no-incremental` **0 warnings, 0 errors**; every file ≤ 216 lines |
 | 3 | ✅ **Done.** `ITelemetrySource`, `ReplaySource`, `DispatcherSource`, `BleClient`, `AppSettings`, rolling file log, debug window | `--replay` drives the real UI; **live 2026-12-02**: `YIchu:98A3164B29D0` found at −62 dBm, link up in 6 s, ABF1 subscribed, readings flowing (106 W in, 98 W out, 100 %, 33.28 V, 34.9 °C). First service discovery always throws `0x80070016` and the retry succeeds; after a killed process the next connect can get ABF1 `AccessDenied` once and recovers by itself in ~20 s |
-| 4 | 🟡 Main window, full §8 design | Replay **and live** look done; the flow diagram's centre is now the station drawn as a device (handle, screen with charge and level bar, outlets that light while in use, status light green/amber/grey), checked live and at 780×680. **Open**: the user's final look review; history chart stretches a few seconds across the whole 30-minute width and shows `00:10…00:00` when empty |
-| 5 | 🟡 Tray icon + flyout + menu, toasts, settings, recorder, launch at login, single instance | **Done**: tray (icon per DPI and taskbar theme, tooltip, flyout, menu, close-to-tray, Quit, `--minimized`, single instance, Efficiency Mode off). **Toasts**: macOS wording (`AlertText` in Core, tested verbatim), per-switch gating, high priority for outage and low battery, click opens the window, status line + **Send Test Alert** + link in Settings; switches now save on click. Verified live: an outage from `steady-93w.tsv` and the test alert both toasted. **Launch at Login**: `HKCU\…\Run\GrowattPowerMeter` = `"<exe>" --minimized`, read back as the truth; points at the Velopack stub when running from `current\`; repaired at startup only if its exe is gone (a dev build never takes over the installed app's entry); reports Windows' own Startup-apps switch with a link instead of overriding it; warns that a framework-dependent dev build can't start at sign-in. Verified live: on, Windows-off note, repair of a moved path, a sign-in style start to the tray, off. **Open**: theme choice (fixed dark), `.ico`; toast click → window still to be confirmed by hand |
-| 6 | Packaging with Velopack (§11.1); SmartScreen note in the release notes | an installer the user can run on a clean folder, and an update that lands over it |
-| 7 | Docs: Windows section in `README.md`, `windows/README.md`, release notes, GitHub release | — |
+| 4 | ✅ **Done.** Main window, full §8 design | Replay **and live**; the flow diagram's centre is the station drawn as a device (handle, screen with charge and level bar, outlets that light while in use, status light green/amber/grey), checked live and at 780×680; the user approved the look. The history chart now always spans the half hour ending now (it used to stretch a few seconds across the card and label an empty one `00:10…00:00`) |
+| 5 | ✅ **Done.** Tray icon + flyout + menu, toasts, settings, recorder, launch at login, single instance | **Done**: tray (icon per DPI and taskbar theme, tooltip, flyout, menu, close-to-tray, Quit, `--minimized`, single instance, Efficiency Mode off). **Toasts**: macOS wording (`AlertText` in Core, tested verbatim), per-switch gating, high priority for outage and low battery, click opens the window, status line + **Send Test Alert** + link in Settings; switches now save on click. Verified live: an outage from `steady-93w.tsv` and the test alert both toasted. **Launch at Login**: `HKCU\…\Run\GrowattPowerMeter` = `"<exe>" --minimized`, read back as the truth; points at the Velopack stub when running from `current\`; repaired at startup only if its exe is gone (a dev build never takes over the installed app's entry); reports Windows' own Startup-apps switch with a link instead of overriding it; warns that a framework-dependent dev build can't start at sign-in. Verified live: on, Windows-off note, repair of a moved path, a sign-in style start to the tray, off. **Theme**: System / Dark / Light in Settings, applied at once to every window; System follows Windows' app mode live (verified by flipping it); Growatt green is the accent on both themes, with explicit shades because WPF-UI's derived ones wash out to a pastel; status text has a darker amber and red on light. **`.ico`**: 16–256 px from `docs/icon.png` by `windows/scripts/make-ico.ps1`, used for the exe and the window. **Open**: toast click → window, to be confirmed by hand |
+| 6 | ✅ **Done.** Packaging with Velopack (§11.1); SmartScreen note in the release notes | `windows/scripts/pack.ps1` → self-contained win-x64 publish → `vpk pack` (≈ 86 MB package, ≈ 93 MB `Setup.exe`). Verified live 2026-12-03: silent install to `%LOCALAPPDATA%\GrowattPowerMeter` with Start-menu and desktop shortcuts and an Apps entry "Power Meter 1.0.0"; the installed app ran self-contained and connected; **Check Now** against the real GitHub releases skipped the macOS release and said up to date; a 1.0.1 test release (delta: 6 of 439 files) downloaded from a local feed and applied on **Restart to Update** in ~5 s; Launch at Login pointed at the stub and started to the tray with no `DOTNET_ROOT`; `Update.exe uninstall` removed the app, shortcuts, Apps entry, Run and StartupApproved values and both toast keys, and kept settings and logs |
+| 7 | ✅ **Done**, bar publishing. Docs: Windows section in `README.md` (with `docs/windows-screenshot.png`), `windows/README.md`, release notes, GitHub release | README covers both apps; the install links now go to the Releases page rather than `latest`, since the newest release may be the other platform's. Windows releases are tagged `windows-v<version>`. Final `GrowattPowerMeter-win-Setup.exe` 1.0.0 smoke-tested (install, run, uninstall); its SHA-256 is in the release notes. **Open:** create the `windows-v1.0.0` release with every file from `windows/Releases` (the user's step) |
 
 ### 11.0 Test runner: the .NET 10 / xunit.v3 trap
 
@@ -292,20 +290,31 @@ knowing before anyone "fixes" the test project back to the familiar shape.
 - `VelopackApp.Build().Run()` is the **first** statement in `Main`, before any window or BLE work:
   Velopack re-invokes the exe with install / update / uninstall hooks and the app must hand those
   back immediately.
-- `UpdateManager` against a GitHub release source: check on launch and every few hours, then a
-  quiet "Update ready — restart to apply" row in Settings rather than an interrupting dialog (this
-  app's whole point is sitting in the tray unattended).
-- Build: `dotnet publish -c Release -r win-x64 --self-contained` → `vpk pack --packId
-  GrowattPowerMeter --packTitle "Power Meter" --packVersion <v> --mainExe PowerMeter.exe`
-  → `vpk upload github`.
+- `UpdateManager` against a GitHub release source: check a minute after launch and every 6 h, then a
+  quiet "Version x is ready" row with **Restart to Update** in Settings rather than an interrupting
+  dialog (this app's whole point is sitting in the tray unattended). A downloaded update also
+  applies by itself on the next start (Velopack's auto-apply). `POWERMETER_UPDATE_SOURCE` points the
+  app at a folder or URL instead, to test a release before publishing it. Velopack's GitHub source
+  skips releases without `releases.win.json`, so the macOS releases on the same page are harmless —
+  but it reads only the most recent releases, so many macOS releases in a row after the last Windows
+  one would hide it.
+- Build: `windows/scripts/pack.ps1 [-Version x.y.z]` = `dotnet publish -c Release -r win-x64
+  --self-contained` → `vpk pack --packId GrowattPowerMeter --packTitle "Power Meter" --runtime win-x64
+  --aumid Growatt.PowerMeter --noPortable --icon PowerMeter.ico` into `windows/Releases` (git-ignored).
+  Without `--runtime` vpk labels the package x86. `--aumid` gives the shortcut the toasts' identity, and
+  `Program.Main` sets the same one on the process. vpk is pinned (1.2.161) and installed to
+  `%LOCALAPPDATA%\PowerMeterBuild\tools`: `dotnet tool` refuses a tool manifest on a `\\wsl.localhost`
+  path ("came from another computer"), so it can't live in the repo.
 - **Pack id `GrowattPowerMeter`, not `PowerMeter`.** Velopack installs per-user to
   `%LOCALAPPDATA%\<packId>` and removes that whole tree on uninstall. With the id `PowerMeter`
   that tree would swallow `%LOCALAPPDATA%\PowerMeter\Logs` — the handoff's recorder and log
   location — and an uninstall would delete the user's recordings. A distinct pack id keeps the two
   apart and leaves every documented path exactly as the handoff specifies.
-- **Launch at login points at the Velopack stub**, `%LOCALAPPDATA%\GrowattPowerMeter\PowerMeter.exe`,
-  not at `current\PowerMeter.exe`: the stub is what survives an update. The registry value is
+- **Launch at login points at the Velopack stub**, `%LOCALAPPDATA%\GrowattPowerMeter\Power Meter.exe`
+  (named after the pack title, beside `Update.exe`), not at `current\PowerMeter.exe`: the stub is what
+  the shortcuts use and what survives an update. The registry value is
   rewritten on each launch if it has drifted, so an update can't silently break autostart.
+- **Done in `Uninstaller.RemoveTraces`, run from `OnBeforeUninstallFastCallback`:**
 - **The uninstall hook deletes the autostart entry** `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\GrowattPowerMeter`
   (and its `Explorer\StartupApproved\Run` twin), or sign-in tries to start an app that is gone.
 - **The uninstall hook deletes the toast registration**: `HKCU\Software\Classes\AppUserModelId\Growatt.PowerMeter`
